@@ -209,6 +209,158 @@ try {
     assert([...states.values()].every(item => !item.visible), '極域は全対象非表示');
     controller.destroy(); mapElement.remove(); await tick();
   });
+
+  // Leafletそのものを使い、失敗箇所だけを1回注入して同じcontrollerで回復を確認する。
+  function realMapFixture(configure = () => {}, { width = 640, height = 420 } = {}) {
+    const mapElement = document.createElement('div'); mapElement.className = 'test-map';
+    mapElement.style.width = `${width}px`; mapElement.style.height = `${height}px`;
+    document.body.append(mapElement);
+    let realMap;
+    const errors = [];
+    const renderUpdates = [];
+    const api = { ...L, map(...args) { realMap = L.map(...args); return realMap; } };
+    configure(api, () => realMap);
+    const controller = createMapController({ element: mapElement, tilesEnabled: false, leaflet: api, onError: (reason, error) => errors.push({ reason, error }), onRenderStatus: statuses => renderUpdates.push(statuses) });
+    return { mapElement, controller, errors, renderUpdates, get map() { return realMap; },
+      update: (origin = { lat: 43.0618, lng: 141.3545 }, scale = 1) => controller.updateModel({ origin, bodies: calculateMeanModel(data, scale), recenter: true }),
+      destroy() { controller.destroy(); mapElement.remove(); } };
+  }
+  const paths = (fixture) => fixture.mapElement.querySelectorAll('.leaflet-overlay-pane path').length;
+  const allVisible = (states) => states.size === 10 && [...states.values()].every(item => item.visible);
+
+  await test('実Leaflet: 初回fitBounds失敗後も初回設定を再試行して回復', () => {
+    let fitCalls = 0;
+    const original = new Error('test: first fitBounds failure');
+    const fixture = realMapFixture((api) => {
+      api.map = (...args) => {
+        const map = L.map(...args); const fit = map.fitBounds;
+        map.fitBounds = function (...values) { if (++fitCalls === 1) throw original; return fit.apply(this, values); };
+        return map;
+      };
+    });
+    try {
+      assert([...fixture.update().values()].every(item => item.reason === 'render_failed'));
+      assert(fixture.errors[0].error === original && fixture.errors[0].error.stack.includes('test.js'));
+      assert(fixture.controller.getCenter() === null && paths(fixture) === 0);
+      assert(allVisible(fixture.update()) && fitCalls === 2 && paths(fixture) === 10);
+      assert(fixture.controller.getCenter() !== null);
+      assert(allVisible(fixture.update(undefined, 2)) && fitCalls === 2 && paths(fixture) === 10);
+    } finally { fixture.destroy(); }
+  });
+  await test('実Leaflet: 円追加途中の失敗を後始末し、重複なく再描画', () => {
+    let additions = 0;
+    const fixture = realMapFixture((api) => {
+      api.circle = (...args) => {
+        const circle = L.circle(...args); const addTo = circle.addTo;
+        circle.addTo = function (...values) { const result = addTo.apply(this, values); if (++additions === 2) throw new Error('test: circle addition failure'); return result; };
+        return circle;
+      };
+    });
+    try {
+      assert([...fixture.update().values()].every(item => item.reason === 'render_failed'));
+      assert(paths(fixture) === 0 && fixture.controller.getCenter() === null);
+      assert(allVisible(fixture.update()) && paths(fixture) === 10);
+      assert(allVisible(fixture.update(undefined, 0.01)) && paths(fixture) === 10);
+      assert(allVisible(fixture.update(undefined, 100)) && paths(fixture) === 10);
+    } finally { fixture.destroy(); }
+  });
+  await test('実Leaflet: 初回setView失敗後も回復', () => {
+    let viewCalls = 0;
+    const fixture = realMapFixture(api => {
+      api.map = (...args) => {
+        const map = L.map(...args); const setView = map.setView;
+        map.setView = function (...values) { if (++viewCalls === 1) throw new Error('test: setView failure'); return setView.apply(this, values); };
+        return map;
+      };
+    });
+    try {
+      assert([...fixture.update({ lat: 85.05112, lng: 0 }).values()].every(item => item.reason === 'render_failed'));
+      assert(allVisible(fixture.update()) && viewCalls >= 2 && paths(fixture) === 10);
+    } finally { fixture.destroy(); }
+  });
+  await test('実Leaflet: 初回が極域でも、有効な起点へ変更すると描画', () => {
+    const fixture = realMapFixture();
+    try {
+      assert([...fixture.update({ lat: 90, lng: 0 }).values()].every(item => !item.visible));
+      assert(fixture.controller.getCenter() === null);
+      assert(allVisible(fixture.update({ lat: 0, lng: 179.999 })) && paths(fixture) === 10);
+      fixture.map.panTo([0, 539.999], { animate: false });
+      assert(paths(fixture) === 10);
+      const centers = []; fixture.map.eachLayer(layer => { if (layer instanceof L.CircleMarker) centers.push(layer.getLatLng().lng); });
+      assert(centers.length === 10 && centers.every(lng => Math.abs(lng - 539.999) < 1e-6));
+    } finally { fixture.destroy(); }
+  });
+  await test('実Leaflet: サイズ0での初回失敗後、サイズ確定で回復', () => {
+    const fixture = realMapFixture(() => {}, { width: 0, height: 0 });
+    try {
+      const initial = fixture.update();
+      assert([...initial.values()].every(item => item.reason === 'render_failed'), `サイズ0: ${JSON.stringify([...initial])}`);
+      fixture.mapElement.style.width = '640px'; fixture.mapElement.style.height = '420px';
+      const recovered = fixture.update();
+      assert(allVisible(recovered) && paths(fixture) === 10, `サイズ回復: ${JSON.stringify([...recovered])}; paths=${paths(fixture)}`);
+    } finally { fixture.destroy(); }
+  });
+  await test('実Leaflet: 世界コピー内部再描画の失敗と回復を画面へ通知', () => {
+    let failOnce = false;
+    const fixture = realMapFixture(api => {
+      api.circle = (...args) => { if (failOnce) { failOnce = false; throw new Error('test: world copy render failure'); } return L.circle(...args); };
+    });
+    try {
+      assert(allVisible(fixture.update()));
+      failOnce = true;
+      fixture.map.panTo([43.0618, 501.3545], { animate: false });
+      assert([...fixture.renderUpdates.at(-1).values()].every(item => item.reason === 'render_failed'));
+      fixture.map.panTo([43.0618, 502.3545], { animate: false });
+      assert(allVisible(fixture.renderUpdates.at(-1)) && paths(fixture) === 10);
+    } finally { fixture.destroy(); }
+  });
+  await test('描画成功で描画エラーだけ解除し、タイルエラーは維持', async () => {
+    const ui = await uiFixture();
+    ui.mapRecord.options.onTileStatus('ready');
+    ui.mapRecord.options.onError('render_failed', new Error('test: render failure'));
+    assert(ui.find('map-status').classList.contains('is-error'));
+    ui.mapRecord.options.onRenderStatus(new Map(ui.app.getState().models.map(body => [body.id, { visible: true, reason: null }])));
+    assert(!ui.find('map-status').classList.contains('is-error'));
+    ui.mapRecord.options.onTileStatus('error');
+    ui.mapRecord.options.onError('render_failed', new Error('test: render failure'));
+    ui.root.querySelector('[data-diameter="1"]').click();
+    assert(ui.find('map-status').classList.contains('is-error') && ui.find('map-status').textContent.includes('タイル'));
+    ui.destroy();
+  });
+  await test('初期化失敗の元例外とスタックをconsole.errorへ保持', () => {
+    const original = new Error('test: map constructor failure');
+    const logged = [];
+    const originalConsoleError = console.error;
+    console.error = (...args) => { logged.push(args); };
+    let fixture;
+    try {
+      fixture = realMapFixture(api => { api.map = () => { throw original; }; });
+      assert(fixture.errors[0].error === original);
+      assert(logged.some(args => args[1] === original && args[2] === original.stack));
+    } finally { console.error = originalConsoleError; fixture?.destroy(); }
+  });
+  await test('実Leaflet＋画面制御: 初回失敗後の縮尺変更で地図と表示が回復', async () => {
+    const root = template.querySelector('[data-solar-app]').cloneNode(true);
+    root.style.cssText = 'position:absolute;left:-10000px;top:0;width:1200px';
+    const mapElement = root.querySelector('#map'); mapElement.style.cssText = 'width:640px;height:420px';
+    document.body.append(root);
+    let failOnce = true;
+    const api = { ...L, circleMarker(...args) {
+      const marker = L.circleMarker(...args); const addTo = marker.addTo;
+      marker.addTo = function (...values) { const result = addTo.apply(this, values); if (failOnce) { failOnce = false; throw new Error('test: marker addition failure'); } return result; };
+      return marker;
+    } };
+    const app = await createApp({ root, loadData: async () => data, mapFactory: options => createMapController({ ...options, tilesEnabled: false, leaflet: api }) });
+    try {
+      assert(root.querySelector('#map-status').classList.contains('is-error'));
+      assert(mapElement.querySelectorAll('.leaflet-overlay-pane path').length === 0);
+      root.querySelector('[data-diameter="10"]').click();
+      assert(!root.querySelector('#map-status').classList.contains('is-error'));
+      assert(mapElement.querySelectorAll('.leaflet-overlay-pane path').length === 10);
+      assert(root.querySelectorAll('tr[data-body-id]').length === 10);
+      assert(!root.querySelector('.body-map-state.is-hidden'));
+    } finally { app.destroy(); root.remove(); }
+  });
   await test('Leaflet固定版・ライセンス・サブディレクトリ相対パス', async () => {
     assert(globalThis.L.version === '1.9.4', `Leaflet版 ${globalThis.L.version}`);
     const license = await (await fetch('../lib/leaflet-1.9.4/LICENSE')).text();

@@ -17,6 +17,8 @@ export async function createApp({
   const state = { origin: { ...INITIAL_ORIGIN }, sunDiameterM: 1, models: [], data: null };
   let map = null;
   let mapAvailable = true;
+  let renderFailed = false;
+  let tileStatusKey = 'tilesLoading';
   let destroyed = false;
   let picking = false;
   let geoRequestId = 0;
@@ -29,6 +31,11 @@ export async function createApp({
   function mapStatus(key, isError = false) {
     element('map-status').textContent = message(key);
     element('map-status').classList.toggle('is-error', isError);
+  }
+
+  function refreshMapStatus() {
+    const key = !mapAvailable ? 'mapUnavailable' : renderFailed ? 'mapRender' : tileStatusKey;
+    mapStatus(key, !mapAvailable || renderFailed || tileStatusKey === 'tilesError');
   }
 
   function fieldError(id, inputIds, key = null) {
@@ -95,8 +102,13 @@ export async function createApp({
     if (map) {
       try {
         visibility = map.updateModel({ origin: state.origin, bodies: state.models, recenter });
-      } catch {
-        mapStatus('mapRender', true);
+        // 再描画成功時は描画エラーのみを解除し、タイル障害は維持する。
+        renderFailed = [...visibility.values()].some((item) => item.reason === 'render_failed');
+        refreshMapStatus();
+      } catch (error) {
+        console.error('[Solar System Scaler] map update failed', error, error.stack);
+        renderFailed = true;
+        refreshMapStatus();
         visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: 'mapRender' }]));
       }
       renderList();
@@ -124,7 +136,11 @@ export async function createApp({
     picking = value;
     element('pick-origin').setAttribute('aria-pressed', String(value));
     try { map?.setPickMode(value); }
-    catch { mapStatus('mapRender', true); }
+    catch (error) {
+      console.error('[Solar System Scaler] map picking update failed', error, error.stack);
+      renderFailed = true;
+      refreshMapStatus();
+    }
   }
 
   function setOrigin(origin) {
@@ -210,14 +226,27 @@ export async function createApp({
         onOriginPick: setOrigin,
         onTileStatus: (value) => {
           const failed = value === 'error' || value?.status === 'error';
-          mapStatus(failed ? 'tilesError' : 'tilesReady', failed);
+          tileStatusKey = failed ? 'tilesError' : 'tilesReady';
+          refreshMapStatus();
         },
         onError: (reason) => {
           if (reason === 'map_unavailable') mapAvailable = false;
-          mapStatus(reason === 'map_unavailable' ? 'mapUnavailable' : 'mapRender', true);
+          else renderFailed = true;
+          refreshMapStatus();
+        },
+        onRenderStatus: (statuses) => {
+          // 世界のコピーへの移動等、地図内部で再描画した結果も一覧へ反映する。
+          visibility = statuses;
+          renderFailed = [...statuses.values()].some((item) => item.reason === 'render_failed');
+          refreshMapStatus();
+          renderList();
         },
       });
-    } catch { mapAvailable = false; mapStatus('mapUnavailable', true); }
+    } catch (error) {
+      console.error('[Solar System Scaler] map controller initialization failed', error, error.stack);
+      mapAvailable = false;
+      refreshMapStatus();
+    }
     if (!map || !mapAvailable) {
       element('pick-origin').disabled = true;
       element('use-map-center').disabled = true;

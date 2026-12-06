@@ -54,6 +54,7 @@ export function createMapController({
   onOriginPick = () => {},
   onTileStatus = () => {},
   onError = () => {},
+  onRenderStatus = () => {},
   tilesEnabled = true,
   leaflet = globalThis.L,
 } = {}) {
@@ -69,8 +70,12 @@ export function createMapController({
   let tileHadError = false;
   let failedTiles = new Set();
   let tileLayer = null;
+  let rendering = false;
 
-  const notifyError = (reason) => onError(reason);
+  const notifyError = (reason, error) => {
+    console.error(`[Solar System Scaler] ${reason}`, error, error?.stack);
+    onError(reason, error);
+  };
 
   // 位置情報・ユーザー入力に由来する文字列をHTMLへ挿入しない。
   const onMapClick = (event) => {
@@ -79,11 +84,12 @@ export function createMapController({
   };
 
   const onMoveEnd = () => {
-    if (!lastOrigin || !map || destroyed || firstView || !validOrigin(lastOrigin)) return;
+    if (!lastOrigin || !map || destroyed || firstView || rendering || !validOrigin(lastOrigin)) return;
     // 世界のコピーへパンした場合も起点の保存値は変えず、描画だけを移す。
     const nextLongitude = unwrapLongitude(lastOrigin.lng, map.getCenter().lng);
     if (nextLongitude === lastDrawingLongitude) return;
-    render({ origin: lastOrigin, bodies: lastBodies, recenter: false, moving: true });
+    const statuses = render({ origin: lastOrigin, bodies: lastBodies, recenter: false, moving: true });
+    onRenderStatus(statuses);
   };
 
   try {
@@ -97,7 +103,9 @@ export function createMapController({
       attributionControl: true,
       worldCopyJump: false,
     });
-    circles = leaflet.layerGroup().addTo(map);
+    // 未初期化のmapへベクター層を登録すると、初回load時にSVG rendererより
+    // group内の円が先に描画され得る。view設定が済むまでmapへ追加しない。
+    circles = leaflet.layerGroup();
     map.on('click', onMapClick);
     map.on('moveend', onMoveEnd);
     if (tilesEnabled) {
@@ -121,17 +129,17 @@ export function createMapController({
           onTileStatus('error');
         }
       });
-      tileLayer.addTo(map);
     } else {
       // 統合テストではタイルを一切取得せず、帰属とベクターだけを確認する。
       map.attributionControl.addAttribution(OSM_ATTRIBUTION);
     }
   } catch (error) {
     if (map) {
-      try { map.remove(); } catch { /* 初期化途中でも一覧側へ例外を伝えない。 */ }
+      try { map.remove(); }
+      catch (cleanupError) { console.error('[Solar System Scaler] map initialization cleanup failed', cleanupError, cleanupError.stack); }
     }
     map = null;
-    notifyError('map_unavailable');
+    notifyError('map_unavailable', error);
   }
 
   function render({ origin, bodies, recenter = false, moving = false }) {
@@ -148,6 +156,7 @@ export function createMapController({
       for (const body of bodies) statuses.set(body.id, { visible: false, reason: 'map_unavailable' });
       return statuses;
     }
+    rendering = true;
     try {
       circles.clearLayers();
       if (originMarker) {
@@ -157,17 +166,7 @@ export function createMapController({
       if (!validOrigin(origin) || Math.abs(origin.lat) > WEB_MERCATOR_MAX_LAT) return statuses;
       const viewLongitude = firstView ? origin.lng : map.getCenter().lng;
       const drawingLongitude = unwrapLongitude(origin.lng, viewLongitude);
-      lastDrawingLongitude = drawingLongitude;
       const center = [origin.lat, drawingLongitude];
-      originMarker = leaflet.circleMarker(center, {
-        radius: 7,
-        color: '#fff8d6',
-        weight: 2,
-        fillColor: '#ffca54',
-        fillOpacity: 1,
-        interactive: false,
-        className: 'origin-marker',
-      }).addTo(map);
       const visibleBounds = [];
       for (const body of bodies) {
         const status = statuses.get(body.id);
@@ -178,6 +177,38 @@ export function createMapController({
           [assessment.bounds[0][0], assessment.bounds[0][1] + shift],
           [assessment.bounds[1][0], assessment.bounds[1][1] + shift],
         );
+      }
+      // 中心・zoom・描画領域を確定してから、SVGを使う層を追加する。
+      if (element.clientWidth <= 0 || element.clientHeight <= 0) {
+        throw new Error('Map container must have a positive width and height');
+      }
+      if (firstView) {
+        // 未load時のinvalidateSizeはサイズキャッシュを更新しないため、まず
+        // 有効なviewを作り、サイズを再取得してから初期範囲へ合わせる。
+        map.setView(center, 13, { animate: false });
+        map.invalidateSize({ pan: false });
+        // 初期表示の範囲だけを合わせる。Phase 2の全体表示UIは追加しない。
+        if (visibleBounds.length) map.fitBounds(visibleBounds, { padding: [24, 24], maxZoom: 16, animate: false });
+      } else {
+        map.invalidateSize({ pan: false });
+        if (recenter) map.panTo(center, { animate: false });
+      }
+      // 初期viewの調整中に不要なタイル取得・load待ち登録を発生させない。
+      if (tileLayer && !map.hasLayer(tileLayer)) tileLayer.addTo(map);
+      if (!map.hasLayer(circles)) circles.addTo(map);
+      // addToが失敗してもcleanup用の参照を保持する。
+      originMarker = leaflet.circleMarker(center, {
+        radius: 7,
+        color: '#fff8d6',
+        weight: 2,
+        fillColor: '#ffca54',
+        fillOpacity: 1,
+        interactive: false,
+        className: 'origin-marker',
+      });
+      originMarker.addTo(map);
+      for (const body of bodies) {
+        if (!statuses.get(body.id).visible || body.modelDistanceM === 0) continue;
         leaflet.circle(center, {
           radius: body.modelDistanceM,
           color: body.color,
@@ -187,23 +218,22 @@ export function createMapController({
           interactive: false,
         }).addTo(circles);
       }
-      if (firstView) {
-        // 初期表示の範囲だけを合わせる。Phase 2の全体表示UIは追加しない。
-        firstView = false;
-        if (visibleBounds.length) map.fitBounds(visibleBounds, { padding: [24, 24], maxZoom: 16, animate: false });
-        else map.setView(center, 13, { animate: false });
-      } else if (recenter) {
-        map.panTo(center, { animate: false });
-      }
+      // view設定もベクター描画も成功した場合だけ初回完了とする。
+      firstView = false;
+      lastDrawingLongitude = drawingLongitude;
     } catch (error) {
       // 部分的な描画を残して、一覧の非表示状態と食い違わせない。
       try {
         circles.clearLayers();
         if (originMarker) map.removeLayer(originMarker);
         originMarker = null;
-      } catch { /* 描画エラーの後始末が失敗しても計算側へ伝播させない。 */ }
+      } catch (cleanupError) {
+        console.error('[Solar System Scaler] map render cleanup failed', cleanupError, cleanupError.stack);
+      }
       for (const body of bodies) statuses.set(body.id, { visible: false, reason: 'render_failed' });
-      notifyError('render_failed');
+      notifyError('render_failed', error);
+    } finally {
+      rendering = false;
     }
     return statuses;
   }
