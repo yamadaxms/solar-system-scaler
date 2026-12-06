@@ -1,0 +1,239 @@
+import { calculateMeanModel, formatDistance, parseOrigin, parseSunDiameter } from './scaler.js';
+import { loadBodyData } from './data.js';
+import { message } from './messages.js';
+import { createMapController, normalizeLongitude } from './map.js';
+
+export const INITIAL_ORIGIN = Object.freeze({ lat: 43.0618, lng: 141.3545 });
+
+export async function createApp({
+  root = document.querySelector('[data-solar-app]'),
+  loadData = loadBodyData,
+  mapFactory = createMapController,
+  geolocation = globalThis.navigator?.geolocation,
+} = {}) {
+  const element = (id) => root.querySelector(`#${id}`);
+  const doc = root.ownerDocument;
+  const events = new AbortController();
+  const state = { origin: { ...INITIAL_ORIGIN }, sunDiameterM: 1, models: [], data: null };
+  let map = null;
+  let mapAvailable = true;
+  let destroyed = false;
+  let picking = false;
+  let geoRequestId = 0;
+  let visibility = new Map();
+
+  function status(key) {
+    element('action-status').textContent = message(key);
+  }
+
+  function mapStatus(key, isError = false) {
+    element('map-status').textContent = message(key);
+    element('map-status').classList.toggle('is-error', isError);
+  }
+
+  function fieldError(id, inputIds, key = null) {
+    element(id).hidden = !key;
+    element(id).textContent = key ? message(key) : '';
+    inputIds.forEach((inputId) => element(inputId).setAttribute('aria-invalid', String(Boolean(key))));
+  }
+
+  function syncScaleInputs() {
+    const unit = element('diameter-unit').value;
+    const factor = unit === 'cm' ? 100 : 1;
+    element('sun-diameter').value = Number((state.sunDiameterM * factor).toPrecision(12));
+    element('sun-diameter').min = 0.01 * factor;
+    element('sun-diameter').max = 100 * factor;
+    element('scale-slider').value = Math.log10(state.sunDiameterM);
+    element('scale-slider').setAttribute('aria-valuetext', `${state.sunDiameterM}メートル`);
+    root.querySelectorAll('[data-diameter]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(Math.abs(Number(button.dataset.diameter) - state.sunDiameterM) < 1e-12));
+    });
+  }
+
+  function renderList() {
+    const fragment = doc.createDocumentFragment();
+    for (const body of state.models) {
+      const row = doc.createElement('tr');
+      row.dataset.bodyId = body.id;
+      const name = doc.createElement('td');
+      const dot = doc.createElement('span');
+      dot.className = 'body-dot';
+      dot.style.backgroundColor = body.color;
+      dot.setAttribute('aria-hidden', 'true');
+      name.append(dot, doc.createTextNode(body.name.ja));
+      const distance = doc.createElement('td');
+      distance.dataset.modelDistance = String(body.modelDistanceM);
+      distance.textContent = formatDistance(body.modelDistanceM);
+      const mapState = visibility.get(body.id);
+      const statusCell = doc.createElement('td');
+      statusCell.className = 'body-map-state';
+      statusCell.textContent = mapState?.visible ? message(body.id === 'sun' ? 'origin' : 'shown') : message('hidden');
+      statusCell.classList.toggle('is-hidden', !mapState?.visible);
+      row.append(name, distance, statusCell);
+      fragment.append(row);
+      if (mapState?.reason && !mapState.visible) {
+        const reasonRow = doc.createElement('tr');
+        const reason = doc.createElement('td');
+        reason.colSpan = 3;
+        reason.className = 'body-reason';
+        reason.textContent = message(mapState.reason);
+        reasonRow.append(reason);
+        fragment.append(reasonRow);
+      }
+    }
+    element('body-list').replaceChildren(fragment);
+    const earth = state.models.find((body) => body.id === 'earth');
+    element('earth-distance').textContent = formatDistance(earth.modelDistanceM);
+    element('sun-summary').textContent = formatDistance(state.sunDiameterM);
+  }
+
+  function render({ recenter = false } = {}) {
+    state.models = calculateMeanModel(state.data, state.sunDiameterM);
+    visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: 'mapUnavailable' }]));
+    // 地図の成否より先に計算値を表示し、地図例外が一覧更新を妨げないようにする。
+    renderList();
+    if (map) {
+      try {
+        visibility = map.updateModel({ origin: state.origin, bodies: state.models, recenter });
+      } catch {
+        mapStatus('mapRender', true);
+        visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: 'mapRender' }]));
+      }
+      renderList();
+    }
+  }
+
+  function setScale(value, { sync = true, unit = 'm' } = {}) {
+    try {
+      state.sunDiameterM = parseSunDiameter(value, unit);
+      fieldError('scale-error', ['sun-diameter']);
+      if (sync) syncScaleInputs();
+      else {
+        element('scale-slider').value = Math.log10(state.sunDiameterM);
+        element('scale-slider').setAttribute('aria-valuetext', `${state.sunDiameterM}メートル`);
+      }
+      render();
+      return true;
+    } catch (error) {
+      fieldError('scale-error', ['sun-diameter'], error.message);
+      return false;
+    }
+  }
+
+  function setPicking(value) {
+    picking = value;
+    element('pick-origin').setAttribute('aria-pressed', String(value));
+    try { map?.setPickMode(value); }
+    catch { mapStatus('mapRender', true); }
+  }
+
+  function setOrigin(origin) {
+    try {
+      const next = parseOrigin(origin.lat, normalizeLongitude(origin.lng));
+      state.origin = next;
+      geoRequestId += 1;
+      element('use-location').disabled = false;
+      element('latitude').value = Number(next.lat.toFixed(6));
+      element('longitude').value = Number(next.lng.toFixed(6));
+      element('origin-readout').textContent = `緯度 ${next.lat.toFixed(6)}° · 経度 ${next.lng.toFixed(6)}°`;
+      fieldError('coordinate-error', ['latitude', 'longitude']);
+      setPicking(false);
+      render({ recenter: true });
+      status('originUpdated');
+      return true;
+    } catch (error) {
+      fieldError('coordinate-error', ['latitude', 'longitude'], error.message);
+      return false;
+    }
+  }
+
+  const on = (id, type, callback) => element(id).addEventListener(type, callback, { signal: events.signal });
+  on('sun-diameter', 'input', () => setScale(element('sun-diameter').value, { sync: false, unit: element('diameter-unit').value }));
+  on('sun-diameter', 'change', () => {
+    if (!element('scale-error').hidden) return;
+    syncScaleInputs();
+  });
+  on('diameter-unit', 'change', () => { syncScaleInputs(); fieldError('scale-error', ['sun-diameter']); });
+  on('scale-slider', 'input', () => setScale(10 ** Number(element('scale-slider').value)));
+  root.querySelectorAll('[data-diameter]').forEach((button) => button.addEventListener('click', () => setScale(button.dataset.diameter), { signal: events.signal }));
+  on('coordinate-form', 'submit', (event) => {
+    event.preventDefault();
+    try { setOrigin(parseOrigin(element('latitude').value, element('longitude').value)); }
+    catch (error) { fieldError('coordinate-error', ['latitude', 'longitude'], error.message); }
+  });
+  on('pick-origin', 'click', () => { setPicking(!picking); status(picking ? 'pickOn' : 'pickOff'); });
+  on('use-map-center', 'click', () => {
+    try {
+      const center = map?.getCenter();
+      if (center) setOrigin(center);
+      else status('noMapCenter');
+    } catch { status('noMapCenter'); }
+  });
+  on('use-location', 'click', () => {
+    if (!geolocation || !globalThis.isSecureContext) { status('geoUnsupported'); return; }
+    status('locating');
+    element('use-location').disabled = true;
+    const requestId = ++geoRequestId;
+    const fail = (error) => {
+      if (destroyed || requestId !== geoRequestId) return;
+      element('use-location').disabled = false;
+      status(({ 1: 'geoDenied', 2: 'geoUnavailable', 3: 'geoTimeout' })[error?.code] ?? 'geoUnavailable');
+    };
+    try {
+      geolocation.getCurrentPosition((position) => {
+        if (destroyed || requestId !== geoRequestId) return;
+        element('use-location').disabled = false;
+        if (!setOrigin({ lat: position.coords.latitude, lng: position.coords.longitude })) status('geoUnavailable');
+      }, fail, { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 });
+    } catch { fail({ code: 2 }); }
+  });
+
+  try {
+    state.data = await loadData();
+    if (destroyed) return null;
+    root.querySelectorAll('input, select, button').forEach((control) => { control.disabled = false; });
+    element('data-status').textContent = '';
+    element('data-version').textContent = `天体データ: ${state.data.dataVersion}`;
+    const sources = state.data.sources.map((source) => {
+      const item = doc.createElement('li');
+      const link = doc.createElement('a');
+      link.href = source.url;
+      link.textContent = source.title ?? source.name ?? source.id;
+      item.append(link);
+      return item;
+    });
+    element('data-sources').replaceChildren(...sources);
+    mapStatus('tilesLoading');
+    try {
+      map = mapFactory({
+        element: element('map'),
+        onOriginPick: setOrigin,
+        onTileStatus: (value) => {
+          const failed = value === 'error' || value?.status === 'error';
+          mapStatus(failed ? 'tilesError' : 'tilesReady', failed);
+        },
+        onError: (reason) => {
+          if (reason === 'map_unavailable') mapAvailable = false;
+          mapStatus(reason === 'map_unavailable' ? 'mapUnavailable' : 'mapRender', true);
+        },
+      });
+    } catch { mapAvailable = false; mapStatus('mapUnavailable', true); }
+    if (!map || !mapAvailable) {
+      element('pick-origin').disabled = true;
+      element('use-map-center').disabled = true;
+    }
+    syncScaleInputs();
+    render({ recenter: true });
+  } catch (error) {
+    element('data-status').textContent = message(error.message === 'dataInvalid' ? 'dataInvalid' : 'dataLoad');
+    mapStatus('dataLoad', true);
+  }
+
+  return {
+    getState: () => ({ origin: { ...state.origin }, sunDiameterM: state.sunDiameterM, models: state.models.map((body) => ({ ...body })) }),
+    destroy: () => { destroyed = true; geoRequestId += 1; events.abort(); map?.destroy(); },
+  };
+}
+
+const root = globalThis.document?.querySelector('[data-solar-app]');
+if (root) createApp({ root });

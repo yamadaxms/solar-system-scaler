@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="太陽系の大きさと距離を、身近な地図の上で体感する教育用スケールモデル。">
+  <title>Solar System Scaler</title>
+  <link rel="stylesheet" href="./lib/leaflet-1.9.4/leaflet.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./lib/leaflet-1.9.4/leaflet.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#settings">設定へ移動</a>
+  <div data-solar-app>
+    <header class="site-header">
+      <div class="brand"><span class="brand-symbol" aria-hidden="true">☉</span><div><h1>Solar System Scaler</h1><p>太陽系を、いつもの街のスケールで。</p></div></div>
+      <span class="phase-label">Phase 1 · 平均距離モデル</span>
+    </header>
+    <main class="workspace">
+      <aside class="sidebar" aria-label="設定と天体一覧">
+        <section class="settings" id="settings" aria-labelledby="settings-heading">
+          <div class="section-heading"><span class="eyebrow">SCALE MODEL</span><h2 id="settings-heading">太陽の大きさを決める</h2></div>
+          <label for="sun-diameter">太陽の模型直径</label>
+          <div class="scale-input-row">
+            <input id="sun-diameter" type="number" inputmode="decimal" min="0.01" max="100" step="any" value="1" aria-describedby="scale-help scale-error" disabled>
+            <select id="diameter-unit" aria-label="太陽の模型直径の単位" disabled><option value="m">m</option><option value="cm">cm</option></select>
+          </div>
+          <p id="scale-help" class="field-help">0.01〜100m。距離も同じ割合で変わります。</p>
+          <p id="scale-error" class="field-error" role="alert" hidden></p>
+          <label class="sr-only" for="scale-slider">太陽の模型直径をスライダーで変更</label>
+          <input id="scale-slider" type="range" min="-2" max="2" step="0.01" value="0" aria-valuetext="1メートル" disabled>
+          <div class="range-labels" aria-hidden="true"><span>1cm</span><span>1m</span><span>100m</span></div>
+          <div class="presets" aria-label="縮尺のプリセット"><button type="button" data-diameter="0.1" disabled>10cm</button><button type="button" data-diameter="1" disabled>1m</button><button type="button" data-diameter="10" disabled>10m</button></div>
+          <div class="model-summary" aria-live="polite"><span>太陽が <strong id="sun-summary">1m</strong> なら、地球は</span><strong id="earth-distance">—</strong><span>先。身近な道のりに置き換えてみましょう。</span></div>
+        </section>
+        <section class="origin-settings" aria-labelledby="origin-heading">
+          <div class="section-heading"><span class="eyebrow">STARTING POINT</span><h2 id="origin-heading">太陽を置く場所</h2></div>
+          <p class="origin-readout" id="origin-readout">北緯43.061800° · 東経141.354500°</p>
+          <div class="origin-buttons"><button id="pick-origin" type="button" aria-pressed="false" disabled>地図をクリックして指定</button><button id="use-location" type="button" disabled>現在地を使う</button><button id="use-map-center" type="button" disabled>地図の中心を起点にする</button></div>
+          <form id="coordinate-form" novalidate>
+            <div class="coordinate-fields"><div><label for="latitude">緯度（°）</label><input id="latitude" type="number" inputmode="decimal" min="-90" max="90" step="any" value="43.0618" aria-describedby="coordinate-error" disabled></div><div><label for="longitude">経度（°）</label><input id="longitude" type="number" inputmode="decimal" min="-180" max="180" step="any" value="141.3545" aria-describedby="coordinate-error" disabled></div></div>
+            <button type="submit" class="coordinate-submit" disabled>入力した座標に設定</button>
+            <p id="coordinate-error" class="field-error" role="alert" hidden></p>
+          </form>
+          <p class="field-help">地図を移動するだけでは、太陽の位置は変わりません。</p>
+          <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="body-section" aria-labelledby="bodies-heading">
+          <div class="list-heading"><h2 id="bodies-heading">太陽からの模型距離</h2><span>10天体</span></div>
+          <p class="field-help">軌道長半径を使った代表値です。</p>
+          <table class="body-table"><caption class="sr-only">平均距離モデルの天体一覧。縮尺変更で距離が更新されます。</caption><thead><tr><th scope="col">天体</th><th scope="col">模型距離</th><th scope="col">地図</th></tr></thead><tbody id="body-list"></tbody></table>
+          <p id="data-status" role="status">データを読み込んでいます…</p>
+          <details class="sources"><summary>データの出典・バージョン</summary><p id="data-version"></p><p>直径は体積平均半径の2倍。距離はJ2000の軌道長半径による固定モデルで、現在位置ではありません。地球の代表値は地球・月系重心に基づきます。</p><ul id="data-sources"></ul><p><a href="./THIRD-PARTY-NOTICES.md">外部データ・ライブラリの利用条件</a></p></details>
+        </section>
+      </aside>
+      <section class="map-section" aria-label="太陽系の模型を重ねた地図">
+        <div class="map-toolbar"><div><span class="eyebrow">YOUR NEIGHBORHOOD, OUR SOLAR SYSTEM</span><h2>街の上に太陽系を描く</h2></div><span class="map-badge"><i aria-hidden="true"></i>太陽起点 · 同心円</span></div>
+        <p id="map-status" class="map-status" role="status" aria-live="polite">地図を準備しています…</p>
+        <div id="map" tabindex="0" aria-label="地図。矢印キーで移動、プラス・マイナスで拡大縮小できます。"></div>
+        <div class="map-note"><span class="sun-key" aria-hidden="true"></span><p>円の半径は太陽からの模型距離です。太陽の印は視認用です。<br>同心円は球面による近似で、WGS84楕円体上の厳密な等距離線ではありません。</p></div>
+        <p class="map-limit-note">極域など安全に描けない円は地図のみ非表示にし、一覧の数値は維持します。月・探査機・日時指定はPhase 3で追加予定です。</p>
+      </section>
+    </main>
+    <footer class="site-footer"><span>宇宙の広さを、歩ける距離から。</span><span>教育用の近似モデル · 測量・研究用途の精度は保証しません</span></footer>
+  </div>
+  <noscript><p class="noscript">計算と地図表示にはJavaScriptを有効にしてください。</p></noscript>
+</body>
+</html>

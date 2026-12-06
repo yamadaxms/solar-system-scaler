@@ -1,2 +1,61 @@
-# solar-system-scaler
-A web-based solar system scale simulator that visualizes the distances and sizes of planets and spacecraft on interactive maps.
+# Solar System Scaler
+
+太陽系の大きさ・距離を同一の模型縮尺で身近な地図に重ねる、天文普及・教育用のWebアプリです。HTML5、CSS3、Vanilla JavaScriptによる静的サイトで、GitHub Pagesのリポジトリ配下で動作する構成です。バックエンド・データベース・ビルド工程は不要です。
+
+## 現在の開発状況
+
+Phase 0・1の対象を実装しています。札幌市中心部を初期位置とし、太陽・8惑星・冥王星の10天体を平均距離モデルで表示します。初期太陽直径は1m、変更範囲は0.01～100mです。実施した検証と未実施項目は[開発計画書](docs/development-plan.md)に記録します。
+
+月・探査機・日時指定・地球起点はPhase 3、対象選択・直線配置・詳細情報はPhase 2、URL共有・地図切替・日英切替・モバイル仕上げはPhase 4です。Phase 1は日本語を基本とし、動的なエラー・状態文言は`js/messages.js`、静的ラベルは`index.html`で管理します。
+
+## ローカルでの起動
+
+Python 3がある場合、リポジトリのディレクトリで次を実行します。Pythonは開発時の静的配信にだけ使い、本番では不要です。
+
+```sh
+python3 -m http.server 8000
+```
+
+[http://localhost:8000/](http://localhost:8000/)をブラウザで開いてください。終了はサーバーを起動したターミナルでCtrl+Cです。VSCode等の静的HTTPサーバーでも確認できます。ES ModulesとJSON取得を使うため、`index.html`のfile://直開きは保証しません。OSMタイルの表示にはインターネット接続が必要です。
+
+単体・UIテストは[http://localhost:8000/tests/](http://localhost:8000/tests/)で実行します。テストでは実タイルを無効化・モックし、OSMへの大量アクセスを行いません。
+
+## 基本操作
+
+1. 太陽の模型直径を数値（m/cm）、スライダー、10cm・1m・10mのプリセットで変更します。有効な値はすぐに距離一覧と円へ反映されます。不正値はエラーを示し、直前の有効な計算値を維持します。
+2. 太陽の設置位置は「地図をクリックして指定」「現在地を使う」「地図の中心を起点にする」、または緯度・経度入力後の「入力した座標に設定」で変更できます。
+3. 地図をパンしても太陽の位置は変わりません。現在地はボタンを押したときだけ要求し、拒否・取得不能・タイムアウト時も座標入力等を利用できます。
+4. 一覧には太陽からの模型距離と地図への表示状態を示します。安全に描けない円は理由付きで地図のみ非表示になります。
+5. Tabで設定を移動し、Enter/Spaceでボタン、矢印キーでスライダーや地図、地図の+/−でズームを操作できます。
+
+現在地取得にはlocalhostまたはHTTPSとブラウザの許可が必要です。タイル取得や地図描画に失敗しても、計算と一覧を維持します。データJSON自体を読めない場合は計算を開始せず、読込エラーを表示します。
+
+## 使用ライブラリ
+
+- Leaflet 1.9.4（BSD-2-Clause）: `lib/leaflet-1.9.4/`に原本・CSS・画像・ライセンス文を同梱。
+- Astronomy Engine 2.1.19（MIT）: Phase 3で導入予定。Phase 1は日時の天文位置計算を行いません。
+
+地図はOpenStreetMap標準タイルです。[外部ライブラリ・データの出典と利用条件](THIRD-PARTY-NOTICES.md)を参照してください。独自コードのライセンスは当面設定していません。
+
+## 天体データと検算
+
+`data/bodies.json`（データ版2026.12.06-1）に直径、軌道長半径、日英名、分類、表示色、出典・採用定義・基準時点を一元管理しています。
+
+- 直径: [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html)の体積平均半径の2倍。太陽は[NASA Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html)の半径695,700kmの2倍である1,391,400km。
+- 平均模型の軌道長半径: 8惑星は[JPL Table 1のJ2000 a0](https://ssd.jpl.nasa.gov/planets/approx_pos.html)、冥王星は[NASAのJ2000平均軌道要素](https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html)。地球の代表値は地球・月系重心のaに基づきます。
+- 1AU=149,597,870.7km、光速299,792.458km/s: [JPL Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html)。
+
+太陽1mで地球は約107.516358m、木星は約559.394004m、海王星は約3,233.000156m、冥王星は約4,244.916108mです。期待値はアプリの計算関数を使わず、Python Decimalの高精度計算で作成した`tests/fixtures/scale-reference.json`と比較します。採用値の詳細は[基本設計書](docs/basic-design.md)を参照してください。
+
+## 制約と地図の近似
+
+- 平均距離モデルはJ2000軌道長半径による固定代表値です。現在の惑星位置・瞬間距離・厳密な時間平均ではありません。
+- 地図はWGS84地理座標・Web Mercatorです。目的地点計算の比較基準はWGS84楕円体上の測地距離ですが、その機能・0.1%精度検証はPhase 2で実装します。
+- Phase 1の同心円はLeafletの球面近似（R=6,371,000m）です。WGS84楕円体上の厳密な等距離線ではなく、投影によって画面上の形・距離も歪みます。円半径として使う数値模型距離とは分けて解釈してください。
+- 起点または円全体が緯度±85.0511287798°の範囲に収まらない場合は、該当描画を除外します。保存経度と描画用の連続経度を分け、日付変更線付近でも一覧値を維持します。
+- 太陽の印は視認用で、模型の実寸を表すものではありません。教育用モデルであり、測量・研究・探査機運用の精度を保証しません。
+- スマートフォンの仕上げ、全対象ブラウザ・実機、GitHub Pages公開環境での受入はPhase 4で行います。現時点で未実施の試験は開発計画書に区別して記録します。
+
+## 開発文書
+
+[開発ガイドライン](AGENTS.md)、[要件定義書](docs/requirements.md)、[基本設計書](docs/basic-design.md)、[開発計画書](docs/development-plan.md)。Git操作・公開はユーザー指示後に行います。

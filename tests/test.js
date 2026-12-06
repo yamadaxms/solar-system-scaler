@@ -1,0 +1,232 @@
+import { calculateMeanModel, parseNumber, parseSunDiameter, parseOrigin } from '../js/scaler.js';
+import { loadBodyData, validateBodyData } from '../js/data.js';
+import { createApp } from '../js/app.js';
+import { createMapController, normalizeLongitude, assessCircleVisibility } from '../js/map.js';
+
+const results = [];
+const browserErrors = [];
+window.addEventListener('error', (event) => browserErrors.push(event.message));
+window.addEventListener('unhandledrejection', (event) => browserErrors.push(String(event.reason)));
+const assert = (condition, message = 'assertion failed') => { if (!condition) throw new Error(message); };
+const near = (actual, expected, tolerance = 1e-6) => assert(expected === 0 ? actual === 0 : Math.abs(actual - expected) / Math.abs(expected) <= tolerance, `${actual} != ${expected}`);
+const rejects = (fn) => { let threw = false; try { fn(); } catch { threw = true; } assert(threw, '例外が必要'); };
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+async function test(name, run) {
+  try { await run(); results.push({ name, passed: true }); }
+  catch (error) { results.push({ name, passed: false, error: error.message }); }
+  const item = document.createElement('li');
+  const last = results.at(-1);
+  item.className = last.passed ? 'pass' : 'fail';
+  item.textContent = `${last.passed ? 'PASS' : 'FAIL'}: ${name}${last.error ? ` — ${last.error}` : ''}`;
+  document.querySelector('#test-results').append(item);
+}
+
+try {
+  const data = await loadBodyData();
+  const reference = await (await fetch('./fixtures/scale-reference.json')).json();
+  const template = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+
+  async function uiFixture({ geolocation, mapThrows = false, updateThrows = false, loadData = async () => data } = {}) {
+    const root = template.querySelector('[data-solar-app]').cloneNode(true);
+    root.classList.add('test-fixture');
+    document.body.append(root);
+    const mapRecord = { options: null, updates: [], picking: false, center: { lat: 35, lng: 139 } };
+    const app = await createApp({ root, geolocation, loadData, mapFactory: (options) => {
+      if (mapThrows) throw new Error('map failure');
+      mapRecord.options = options;
+      return {
+        updateModel(model) {
+          mapRecord.updates.push(model);
+          if (updateThrows) throw new Error('render failure');
+          return new Map(model.bodies.map((body) => [body.id, { visible: true, reason: null }]));
+        },
+        getCenter: () => ({ ...mapRecord.center }),
+        setPickMode: (value) => { mapRecord.picking = value; },
+        destroy: () => {},
+      };
+    } });
+    return { root, app, mapRecord, find: (id) => root.querySelector(`#${id}`), destroy: () => { app?.destroy(); root.remove(); } };
+  }
+
+  await test('10天体・初期対象・公式出典のデータ契約', () => {
+    assert(data.bodies.map((body) => body.id).join(',') === 'sun,mercury,venus,earth,mars,jupiter,saturn,uranus,neptune,pluto');
+    assert(data.bodies[0].diameterKm === 1391400);
+    assert(data.constants.auKm === 149597870.7 && data.constants.speedOfLightKmS === 299792.458);
+    assert(reference.sourceDataVersion === data.dataVersion);
+    validateBodyData(data);
+  });
+  for (const item of reference.cases) {
+    await test(`独立検算: ${item.bodyId} / 太陽${item.sunDiameterM}m`, () => {
+      const model = calculateMeanModel(data, Number(item.sunDiameterM)).find((body) => body.id === item.bodyId);
+      near(model.modelDistanceM, Number(item.modelDistanceM));
+      near(model.modelDiameterM, Number(item.modelDiameterM));
+    });
+  }
+  await test('縮尺2倍で全10天体の距離・直径も2倍', () => {
+    const one = calculateMeanModel(data, 1); const two = calculateMeanModel(data, 2);
+    one.forEach((body, index) => { near(two[index].modelDistanceM, body.modelDistanceM * 2); near(two[index].modelDiameterM, body.modelDiameterM * 2); });
+  });
+  await test('地球の模型距離は太陽1mで約107.516m', () => {
+    const earth = calculateMeanModel(data, 1).find((body) => body.id === 'earth');
+    assert(Math.abs(earth.modelDistanceM - 107.516) < 0.001);
+  });
+  await test('縮尺の境界・cm単位・指数表記', () => {
+    assert(parseSunDiameter('0.01') === 0.01 && parseSunDiameter('100') === 100);
+    assert(parseSunDiameter('1', 'cm') === 0.01 && parseSunDiameter('10000', 'cm') === 100);
+    assert(parseSunDiameter('1e-2') === 0.01);
+  });
+  await test('空欄・非数・負数・ゼロ・範囲外を拒否', () => {
+    ['', ' ', 'abc', 'NaN', 'Infinity', '0x10', '-1', '0', '0.009', '100.001', '1e309'].forEach((value) => rejects(() => parseSunDiameter(value)));
+    rejects(() => parseSunDiameter(1, 'km'));
+    rejects(() => parseNumber(null));
+  });
+  await test('緯度経度の境界・不正入力', () => {
+    assert(parseOrigin('-90', '-180').lat === -90 && parseOrigin('90', '180').lng === 180);
+    [['', '0'], ['0', ''], ['91', '0'], ['-91', '0'], ['0', '181'], ['0', '-181'], ['NaN', '0']].forEach((args) => rejects(() => parseOrigin(...args)));
+  });
+  await test('日付変更線の保存経度正規化', () => {
+    near(normalizeLongitude(181), -179); near(normalizeLongitude(-181), 179); near(normalizeLongitude(541), -179);
+  });
+  await test('安全範囲判定: 札幌・極域・半径が緯度限界を跨ぐ円', () => {
+    assert(assessCircleVisibility({ lat: 43.0618, lng: 141.3545 }, 5000).visible);
+    assert(!assessCircleVisibility({ lat: 90, lng: 0 }, 100).visible);
+    assert(!assessCircleVisibility({ lat: 84, lng: 0 }, 1000000).visible);
+    assert(!assessCircleVisibility({ lat: 0, lng: 0 }, Infinity).visible);
+    assert(assessCircleVisibility({ lat: 0, lng: 179.999 }, 5000).visible);
+  });
+  await test('データ欠損・重複・不正色を拒否', () => {
+    for (const change of [d => { d.bodies.pop(); }, d => { d.bodies[1].id = 'sun'; }, d => { d.bodies[1].color = 'javascript:bad'; }, d => { d.bodies[1].semiMajorAxisAu = null; }, d => { d.constants.auKm = -1; }]) {
+      const invalid = structuredClone(data); change(invalid); rejects(() => validateBodyData(invalid));
+    }
+  });
+  await test('HTTP失敗をデータロード失敗として通知', async () => {
+    let failed = false;
+    try { await loadBodyData(async () => ({ ok: false })); } catch { failed = true; }
+    assert(failed);
+  });
+  await test('UI初期状態・10天体一覧・必要なラベル', async () => {
+    const ui = await uiFixture();
+    assert(ui.app.getState().origin.lat === 43.0618 && ui.app.getState().sunDiameterM === 1);
+    assert(ui.root.querySelectorAll('tr[data-body-id]').length === 10);
+    assert(ui.find('earth-distance').textContent.includes('107.516'));
+    for (const id of ['sun-diameter', 'latitude', 'longitude', 'scale-slider']) assert(ui.root.querySelector(`label[for="${id}"]`));
+    assert(!ui.find('pick-origin').disabled && !ui.find('use-map-center').disabled);
+    ui.destroy();
+  });
+  await test('数値入力・slider・プリセット・単位変更が即時反映', async () => {
+    const ui = await uiFixture(); const initial = ui.app.getState().models.find(body => body.id === 'earth').modelDistanceM;
+    ui.find('sun-diameter').value = '2'; ui.find('sun-diameter').dispatchEvent(new Event('input'));
+    near(ui.app.getState().models.find(body => body.id === 'earth').modelDistanceM, initial * 2);
+    assert(ui.mapRecord.updates.at(-1).bodies[3].modelDistanceM > initial);
+    ui.find('diameter-unit').value = 'cm'; ui.find('diameter-unit').dispatchEvent(new Event('change'));
+    assert(ui.find('sun-diameter').value === '200');
+    ui.find('scale-slider').value = '-2'; ui.find('scale-slider').dispatchEvent(new Event('input'));
+    assert(ui.app.getState().sunDiameterM === 0.01);
+    ui.root.querySelector('[data-diameter="10"]').click(); assert(ui.app.getState().sunDiameterM === 10);
+    ui.destroy();
+  });
+  await test('UI不正縮尺では直前の計算を維持してエラー表示', async () => {
+    const ui = await uiFixture();
+    for (const invalid of ['', '-1', '0', '101']) {
+      ui.find('sun-diameter').value = invalid; ui.find('sun-diameter').dispatchEvent(new Event('input'));
+      assert(ui.app.getState().sunDiameterM === 1 && !ui.find('scale-error').hidden);
+      assert(ui.root.querySelectorAll('tr[data-body-id]').length === 10);
+    }
+    ui.destroy();
+  });
+  await test('座標入力・地図中心・クリック指定とパンの独立', async () => {
+    const ui = await uiFixture();
+    ui.find('latitude').value = '35'; ui.find('longitude').value = '179.999';
+    ui.find('coordinate-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    near(ui.app.getState().origin.lng, 179.999);
+    assert(ui.mapRecord.updates.at(-1).recenter);
+    ui.mapRecord.center = { lat: 34, lng: -179.999 };
+    assert(ui.app.getState().origin.lat === 35, 'パン相当では起点不変');
+    ui.find('use-map-center').click(); assert(ui.app.getState().origin.lat === 34);
+    ui.find('pick-origin').click(); assert(ui.mapRecord.picking && ui.find('pick-origin').getAttribute('aria-pressed') === 'true');
+    ui.mapRecord.options.onOriginPick({ lat: 36, lng: 140 });
+    assert(ui.app.getState().origin.lat === 36 && !ui.mapRecord.picking);
+    ui.find('latitude').value = '91'; ui.find('coordinate-form').dispatchEvent(new Event('submit', { cancelable: true }));
+    assert(ui.app.getState().origin.lat === 36 && !ui.find('coordinate-error').hidden);
+    ui.destroy();
+  });
+  for (const [code, text] of [[1, '許可'], [2, '取得できません'], [3, 'タイムアウト']]) {
+    await test(`現在地取得エラー ${code}: 拒否・失敗・タイムアウト`, async () => {
+      let calls = 0;
+      const ui = await uiFixture({ geolocation: { getCurrentPosition(success, error, options) { calls++; assert(options.timeout === 10000); error({ code }); } } });
+      assert(calls === 0); ui.find('use-location').click();
+      assert(calls === 1 && ui.find('action-status').textContent.includes(text));
+      assert(ui.app.getState().origin.lat === 43.0618 && !ui.find('latitude').disabled && !ui.find('use-location').disabled);
+      ui.destroy();
+    });
+  }
+  await test('現在地取得成功・非対応・同期例外', async () => {
+    const success = await uiFixture({ geolocation: { getCurrentPosition(callback) { callback({ coords: { latitude: 34.5, longitude: 135.5 } }); } } });
+    success.find('use-location').click(); assert(success.app.getState().origin.lat === 34.5); success.destroy();
+    const unsupported = await uiFixture({ geolocation: null }); unsupported.find('use-location').click(); assert(unsupported.find('action-status').textContent.includes('利用できません')); unsupported.destroy();
+    const throwing = await uiFixture({ geolocation: { getCurrentPosition() { throw new Error(); } } }); throwing.find('use-location').click(); assert(!throwing.find('use-location').disabled); throwing.destroy();
+  });
+  await test('後から届いた現在地結果は手動指定を上書きしない', async () => {
+    let success;
+    const ui = await uiFixture({ geolocation: { getCurrentPosition(callback) { success = callback; } } });
+    ui.find('use-location').click(); ui.find('use-map-center').click();
+    success({ coords: { latitude: 1, longitude: 1 } }); assert(ui.app.getState().origin.lat === 35); ui.destroy();
+  });
+  await test('地図初期化失敗時も縮尺計算・一覧・座標入力を維持', async () => {
+    const ui = await uiFixture({ mapThrows: true });
+    ui.find('sun-diameter').value = '2'; ui.find('sun-diameter').dispatchEvent(new Event('input'));
+    assert(ui.root.querySelectorAll('tr[data-body-id]').length === 10 && ui.app.getState().sunDiameterM === 2);
+    assert(ui.find('map-status').textContent.includes('初期化') && !ui.find('latitude').disabled);
+    ui.destroy();
+  });
+  await test('描画例外とタイル障害時も一覧更新を維持', async () => {
+    const broken = await uiFixture({ updateThrows: true });
+    broken.root.querySelector('[data-diameter="10"]').click();
+    assert(broken.app.getState().sunDiameterM === 10 && broken.root.querySelectorAll('tr[data-body-id]').length === 10);
+    assert(broken.find('map-status').textContent.includes('描画')); broken.destroy();
+    const ui = await uiFixture(); ui.mapRecord.options.onTileStatus('error');
+    ui.find('sun-diameter').value = '2'; ui.find('sun-diameter').dispatchEvent(new Event('input'));
+    assert(ui.find('map-status').textContent.includes('タイル') && ui.root.querySelectorAll('tr[data-body-id]').length === 10);
+    ui.mapRecord.options.onTileStatus('ready'); assert(!ui.find('map-status').classList.contains('is-error')); ui.destroy();
+  });
+  await test('データ取得失敗時は明示し、値を捏造しない', async () => {
+    const ui = await uiFixture({ loadData: async () => { throw new Error('dataLoad'); } });
+    assert(ui.find('data-status').textContent.includes('読み込めません') && ui.find('sun-diameter').disabled);
+    assert(ui.root.querySelectorAll('tr[data-body-id]').length === 0); ui.destroy();
+  });
+
+  await test('Leaflet統合: タイルなしで円描画・縮尺更新・極域・日付変更線', async () => {
+    const mapElement = document.createElement('div'); mapElement.className = 'test-map'; document.body.append(mapElement);
+    const controller = createMapController({ element: mapElement, tilesEnabled: false });
+    let states = controller.updateModel({ origin: { lat: 43.0618, lng: 141.3545 }, bodies: calculateMeanModel(data, 1), recenter: true });
+    assert(states.size === 10 && [...states.values()].every(item => item.visible), `札幌: ${JSON.stringify([...states])}`);
+    assert(mapElement.querySelectorAll('.leaflet-overlay-pane path').length >= 9, 'SVG円が9個以上');
+    assert(mapElement.querySelector('.leaflet-control-attribution').textContent.includes('OpenStreetMap'), 'OSM帰属');
+    states = controller.updateModel({ origin: { lat: 0, lng: 179.999 }, bodies: calculateMeanModel(data, 100), recenter: true });
+    assert([...states.values()].every(item => item.visible), `日付変更線: ${JSON.stringify([...states])}`);
+    states = controller.updateModel({ origin: { lat: 90, lng: 0 }, bodies: calculateMeanModel(data, 1), recenter: true });
+    assert([...states.values()].every(item => !item.visible), '極域は全対象非表示');
+    controller.destroy(); mapElement.remove(); await tick();
+  });
+  await test('Leaflet固定版・ライセンス・サブディレクトリ相対パス', async () => {
+    assert(globalThis.L.version === '1.9.4', `Leaflet版 ${globalThis.L.version}`);
+    const license = await (await fetch('../lib/leaflet-1.9.4/LICENSE')).text();
+    assert(license.includes('BSD 2-Clause License') && license.includes('Redistribution') && license.includes('CloudMade'), 'BSDライセンス本文');
+    for (const path of ['../lib/leaflet-1.9.4/leaflet.css', '../js/app.js', '../data/bodies.json']) {
+      assert((await fetch(path)).ok, path);
+    }
+    assert(!template.querySelector('script[src^="https:"]'), 'ライブラリは同梱');
+    assert(template.querySelector('meta[name="referrer"]').content === 'strict-origin-when-cross-origin');
+  });
+  await test('ブラウザの未捕捉例外・Promise失敗がない', () => assert(browserErrors.length === 0, browserErrors.join('; ')));
+} catch (error) {
+  await test('テスト初期化', () => { throw error; });
+}
+
+const failed = results.filter((item) => !item.passed);
+const report = { done: true, passed: results.length - failed.length, failed: failed.length, results, browserErrors };
+window.__testResults = report;
+document.documentElement.dataset.testStatus = failed.length ? 'failed' : 'passed';
+document.querySelector('#test-summary').textContent = `${report.passed}件成功 / ${report.failed}件失敗。OSM実タイル取得なし。`;
+document.querySelector('#test-results-json').textContent = JSON.stringify(report, null, 2);

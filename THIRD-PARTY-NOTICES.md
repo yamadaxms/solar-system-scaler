@@ -1,0 +1,32 @@
+# 外部ライブラリ・データの出典と利用条件
+
+確認日: 2026-12-06。独自開発部分のライセンスは当面設定していません。以下の第三者のライセンス・利用条件は別途適用されます。
+
+## Leaflet 1.9.4
+
+- 著作権: Copyright (c) 2010-2023, Vladimir Agafonkin / Copyright (c) 2010-2011, CloudMade（正確な表記・条件は同梱原文を参照）。
+- ライセンス: BSD-2-Clause。原文は[lib/leaflet-1.9.4/LICENSE](lib/leaflet-1.9.4/LICENSE)に同梱しています。
+- [公式サイト](https://leafletjs.com/)、[1.9.4 API](https://leafletjs.com/reference-1.9.4.html)、[公式配布案内](https://leafletjs.com/download.html)。
+- 配布元: JSは公式案内に掲載された[固定版配信](https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js)、CSS・画像は[公式1.9.4 release ZIP](https://github.com/Leaflet/Leaflet/releases/download/v1.9.4/leaflet.zip)。ソースマップと必要な画像も同梱します。
+- アプリでの読み込みはローカル同梱ファイルです。実行時にCDNへ問い合わせません。
+
+## OpenStreetMap
+
+地図上に「© OpenStreetMap contributors」をリンク付きで表示します。地図データのライセンスについては[OpenStreetMap Copyright](https://www.openstreetmap.org/copyright)、標準タイルの配信条件は[Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/)を参照してください。
+
+使用タイルは`https://tile.openstreetmap.org/{z}/{x}/{y}.png`です。帰属を隠さず、Referer送信と通常のHTTPキャッシュに従い、事前取得・大量取得・オフライン取得機能を設けません。自動テストはタイルを無効化・モックします。提供はbest effortであり、障害時にもアプリの計算と一覧を維持します。
+
+## 天体データ（2026.12.06-1）
+
+- [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html): 惑星・冥王星のMean Radiusを2倍した直径。原資料の参照D: Archinal et al. (2018)。
+- [JPL Approximate Positions of the Planets, Table 1](https://ssd.jpl.nasa.gov/planets/approx_pos.html): 8惑星のJ2000軌道長半径a0。地球の値はEM Bary（地球月系重心）由来です。
+- [NASA Pluto Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html): Pluto Mean Orbital Elements (J2000)の軌道長半径。
+- [NASA Notes on the Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html): 平均軌道要素の定義。
+- [NASA Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html): 半径695,700kmを2倍し、既決定の太陽直径1,391,400kmを採用。
+- [JPL Astrodynamic Parameters](https://ssd.jpl.nasa.gov/astro_par.html): 1AUと光速の定義値。
+
+配布JSONには数値と採用定義・単位・基準時点・取得日・出典を記録しています。軌道長半径は教育用平均モデルの固定代表値であり、現在の位置や厳密な距離の時間平均ではありません。数値を引用した出典を示すものであり、NASA/JPLによる本アプリの推奨・認証を意味しません。画像・ロゴを転載していません。
+
+## 後続Phaseのライブラリ・サービス
+
+Astronomy Engine 2.1.19（MIT）、JPL Horizons由来の探査機データ、地理院タイルは採用計画ですが、Phase 1では導入していません。使用するPhaseで必要なライセンス文・取得条件・出典を整備します。

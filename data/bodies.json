@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "2026.12.06-1",
+  "retrievedAt": "2026-12-06",
+  "constants": {
+    "sunDiameterKm": 1391400,
+    "auKm": 149597870.7,
+    "speedOfLightKmS": 299792.458
+  },
+  "constantSourceIds": {
+    "sunDiameterKm": "nasa-sun",
+    "auKm": "jpl-constants",
+    "speedOfLightKmS": "jpl-constants"
+  },
+  "distanceModel": "平均距離モデル（軌道長半径による固定代表値）",
+  "sources": [
+    {
+      "id": "jpl-physical",
+      "title": "JPL Planetary Physical Parameters",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "retrievedAt": "2026-12-06",
+      "definition": "Mean Radius（同体積の球の半径）を2倍して直径とする。原資料: Archinal et al. (2018), reference D。"
+    },
+    {
+      "id": "jpl-elements",
+      "title": "JPL Approximate Positions of the Planets, Table 1",
+      "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "retrievedAt": "2026-12-06",
+      "definition": "J2000における軌道長半径a0（AU）。1800–2050年の近似軌道を表すフィット要素の定数項を、平均模型の固定代表値として採用。厳密な時間平均ではなく、現在位置を計算しない。",
+      "epoch": "J2000.0 (JD 2451545.0)",
+      "unit": "AU"
+    },
+    {
+      "id": "nasa-pluto-elements",
+      "title": "NASA Pluto Fact Sheet: Pluto Mean Orbital Elements (J2000)",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html",
+      "retrievedAt": "2026-12-06",
+      "definition": "Pluto Mean Orbital Elements (J2000) のSemimajor axisを採用。Orbital parameters欄の瞬時値は採用しない。",
+      "epoch": "J2000.0 (JD 2451545.0)",
+      "unit": "AU"
+    },
+    {
+      "id": "nasa-fact-notes",
+      "title": "NASA Notes on the Fact Sheets",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/fact_notes.html",
+      "retrievedAt": "2026-12-06",
+      "definition": "Mean orbital elementsはJ2000を基準とする250年の最小二乗フィット。"
+    },
+    {
+      "id": "nasa-sun",
+      "title": "NASA Sun Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html",
+      "retrievedAt": "2026-12-06",
+      "definition": "半径695700kmを2倍し、既決定の太陽直径1391400kmを採用。"
+    },
+    {
+      "id": "jpl-constants",
+      "title": "JPL Astrodynamic Parameters",
+      "url": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "retrievedAt": "2026-12-06",
+      "definition": "1au=149597870700m、光速c=299792458m/sをkm単位へ換算。"
+    }
+  ],
+  "bodies": [
+    {
+      "id": "sun",
+      "name": {
+        "ja": "太陽",
+        "en": "Sun"
+      },
+      "type": "star",
+      "diameterKm": 1391400.0,
+      "semiMajorAxisAu": null,
+      "color": "#b56b00",
+      "diameterSourceId": "nasa-sun",
+      "semiMajorAxisSourceId": null,
+      "diameterDefinition": "公称太陽半径695700kmの2倍",
+      "volumetricMeanRadiusKm": 695700.0,
+      "semiMajorAxisEpoch": null,
+      "semiMajorAxisUnit": "AU",
+      "notes": "太陽は模型の起点で距離0。太陽中心の軌道長半径は該当しないためnull。"
+    },
+    {
+      "id": "mercury",
+      "name": {
+        "ja": "水星",
+        "en": "Mercury"
+      },
+      "type": "planet",
+      "diameterKm": 4878.8,
+      "semiMajorAxisAu": 0.38709927,
+      "color": "#6b7280",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 2439.4,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "venus",
+      "name": {
+        "ja": "金星",
+        "en": "Venus"
+      },
+      "type": "planet",
+      "diameterKm": 12103.6,
+      "semiMajorAxisAu": 0.72333566,
+      "color": "#aa741d",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 6051.8,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "earth",
+      "name": {
+        "ja": "地球",
+        "en": "Earth"
+      },
+      "type": "planet",
+      "diameterKm": 12742.0168,
+      "semiMajorAxisAu": 1.00000261,
+      "color": "#2477c4",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 6371.0084,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": "地球の平均模型用代表値としてJPL Table 1のEM Bary（地球・月系重心）の軌道長半径を採用。地球中心の瞬時位置ではない。"
+    },
+    {
+      "id": "mars",
+      "name": {
+        "ja": "火星",
+        "en": "Mars"
+      },
+      "type": "planet",
+      "diameterKm": 6779.0,
+      "semiMajorAxisAu": 1.52371034,
+      "color": "#c24f35",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 3389.5,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "jupiter",
+      "name": {
+        "ja": "木星",
+        "en": "Jupiter"
+      },
+      "type": "planet",
+      "diameterKm": 139822.0,
+      "semiMajorAxisAu": 5.202887,
+      "color": "#976841",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 69911.0,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "saturn",
+      "name": {
+        "ja": "土星",
+        "en": "Saturn"
+      },
+      "type": "planet",
+      "diameterKm": 116464.0,
+      "semiMajorAxisAu": 9.53667594,
+      "color": "#897129",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 58232.0,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "uranus",
+      "name": {
+        "ja": "天王星",
+        "en": "Uranus"
+      },
+      "type": "planet",
+      "diameterKm": 50724.0,
+      "semiMajorAxisAu": 19.18916464,
+      "color": "#2c8d97",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 25362.0,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "neptune",
+      "name": {
+        "ja": "海王星",
+        "en": "Neptune"
+      },
+      "type": "planet",
+      "diameterKm": 49244.0,
+      "semiMajorAxisAu": 30.06992276,
+      "color": "#455ac7",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "jpl-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 24622.0,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": ""
+    },
+    {
+      "id": "pluto",
+      "name": {
+        "ja": "冥王星",
+        "en": "Pluto"
+      },
+      "type": "dwarf-planet",
+      "diameterKm": 2376.6,
+      "semiMajorAxisAu": 39.48168677,
+      "color": "#8f5b79",
+      "diameterSourceId": "jpl-physical",
+      "semiMajorAxisSourceId": "nasa-pluto-elements",
+      "diameterDefinition": "体積平均半径の2倍",
+      "volumetricMeanRadiusKm": 1188.3,
+      "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
+      "semiMajorAxisUnit": "AU",
+      "notes": "JPLの現行近似軌道表には冥王星がないため、NASAのJ2000平均軌道要素を採用。"
+    }
+  ]
+}
