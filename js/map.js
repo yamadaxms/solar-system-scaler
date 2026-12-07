@@ -1,4 +1,6 @@
-// Leaflet 1.9.4によるPhase 1の地図表示。計算・一覧の処理には依存しない。
+// Leaflet 1.9.4による地図表示。計算・一覧の処理には依存しない。
+import { destinationPoint } from './geodesy.js';
+
 export const WEB_MERCATOR_MAX_LAT = 85.0511287798;
 export const LEAFLET_EARTH_RADIUS_M = 6371000;
 const DEG_PER_RAD = 180 / Math.PI;
@@ -55,6 +57,7 @@ export function createMapController({
   onTileStatus = () => {},
   onError = () => {},
   onRenderStatus = () => {},
+  onBodySelect = () => {},
   tilesEnabled = true,
   leaflet = globalThis.L,
 } = {}) {
@@ -64,13 +67,15 @@ export function createMapController({
   let pickMode = false;
   let firstView = true;
   let lastOrigin = null;
-  let lastBodies = [];
+  let lastModel = null;
   let lastDrawingLongitude = null;
   let destroyed = false;
   let tileHadError = false;
   let failedTiles = new Set();
   let tileLayer = null;
   let rendering = false;
+  let scaleControl = null;
+  let lastRenderSucceeded = false;
 
   const notifyError = (reason, error) => {
     console.error(`[Solar System Scaler] ${reason}`, error, error?.stack);
@@ -88,7 +93,7 @@ export function createMapController({
     // 世界のコピーへパンした場合も起点の保存値は変えず、描画だけを移す。
     const nextLongitude = unwrapLongitude(lastOrigin.lng, map.getCenter().lng);
     if (nextLongitude === lastDrawingLongitude) return;
-    const statuses = render({ origin: lastOrigin, bodies: lastBodies, recenter: false, moving: true });
+    const statuses = render({ ...lastModel, recenter: false, moving: true });
     onRenderStatus(statuses);
   };
 
@@ -142,21 +147,92 @@ export function createMapController({
     notifyError('map_unavailable', error);
   }
 
-  function render({ origin, bodies, recenter = false, moving = false }) {
+  function bodyGeometry(origin, body, displayMode, bearingDeg) {
+    let assessment;
+    if (displayMode === 'line') {
+      if (!validOrigin(origin)) return { visible: false, reason: 'invalid_origin' };
+      if (!Number.isFinite(body.modelDistanceM) || body.modelDistanceM < 0) {
+        return { visible: false, reason: 'invalid_radius' };
+      }
+      if (Math.abs(origin.lat) > WEB_MERCATOR_MAX_LAT) return { visible: false, reason: 'outside_mercator' };
+      assessment = { visible: true, reason: null };
+    } else {
+      assessment = assessCircleVisibility(origin, body.modelDistanceM);
+    }
+    if (!assessment.visible) return assessment;
+    try {
+      // 円はLeafletの球面近似、アイコンの位置は両方式ともWGS84楕円体。
+      const point = destinationPoint(origin, body.modelDistanceM, displayMode === 'line' ? bearingDeg : 0);
+      if (!validOrigin(point)) throw new Error(`Invalid destination for ${body.id}`);
+      if (Math.abs(point.lat) > WEB_MERCATOR_MAX_LAT) {
+        return { visible: false, reason: 'destination_outside_mercator' };
+      }
+      return { ...assessment, point };
+    } catch (error) {
+      console.error(`[Solar System Scaler] destination_failed: ${body.id}`, error, error?.stack);
+      return { visible: false, reason: 'destination_failed' };
+    }
+  }
+
+  function createBodyMarker(body, position, selected) {
+    const doc = element.ownerDocument;
+    const content = doc.createElement('div');
+    const dot = doc.createElement('span');
+    dot.className = 'body-icon-dot';
+    dot.style.backgroundColor = body.color;
+    dot.setAttribute('aria-hidden', 'true');
+    const label = doc.createElement('span');
+    label.className = 'body-icon-label';
+    label.textContent = body.name.ja;
+    content.append(dot, label);
+    const marker = leaflet.marker(position, {
+      icon: leaflet.divIcon({
+        className: `body-map-icon${selected ? ' is-selected' : ''}`,
+        html: content,
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      }),
+      title: body.name.ja,
+      alt: body.name.ja,
+      keyboard: true,
+      autoPanOnFocus: false,
+      bubblingMouseEvents: false,
+      zIndexOffset: selected ? 1000 : 0,
+    });
+    marker.on('click', () => onBodySelect(body.id));
+    marker.addTo(circles);
+    const markerElement = marker.getElement();
+    markerElement.dataset.bodyId = body.id;
+    markerElement.setAttribute('aria-pressed', String(selected));
+    return markerElement;
+  }
+
+  function render({ origin, bodies, recenter = false, moving = false, fit = false,
+    displayMode = 'rings', bearingDeg = 0, visibleBodies, selectedBodyId = null }) {
     const statuses = new Map();
+    const geometry = new Map();
+    const visibleIds = visibleBodies == null ? null : new Set(visibleBodies);
+    lastRenderSucceeded = false;
     if (!moving) {
       lastOrigin = origin;
-      lastBodies = bodies;
+      lastModel = { origin, bodies, displayMode, bearingDeg, visibleBodies: visibleIds, selectedBodyId };
     }
     for (const body of bodies) {
-      const status = assessCircleVisibility(origin, body.modelDistanceM);
+      const status = visibleIds && !visibleIds.has(body.id)
+        ? { visible: false, reason: 'user_hidden' }
+        : bodyGeometry(origin, body, displayMode, bearingDeg);
+      geometry.set(body.id, status);
       statuses.set(body.id, { visible: status.visible, reason: status.reason });
     }
     if (!map || destroyed) {
-      for (const body of bodies) statuses.set(body.id, { visible: false, reason: 'map_unavailable' });
+      for (const body of bodies) {
+        if (statuses.get(body.id).reason !== 'user_hidden') statuses.set(body.id, { visible: false, reason: 'map_unavailable' });
+      }
       return statuses;
     }
     rendering = true;
+    const focusedMarker = element.ownerDocument.activeElement?.closest?.('.body-map-icon');
+    const focusedBodyId = focusedMarker && element.contains(focusedMarker) ? focusedMarker.dataset.bodyId : null;
     try {
       circles.clearLayers();
       if (originMarker) {
@@ -167,16 +243,19 @@ export function createMapController({
       const viewLongitude = firstView ? origin.lng : map.getCenter().lng;
       const drawingLongitude = unwrapLongitude(origin.lng, viewLongitude);
       const center = [origin.lat, drawingLongitude];
-      const visibleBounds = [];
+      const visibleBounds = [center];
       for (const body of bodies) {
         const status = statuses.get(body.id);
-        if (!status.visible || body.modelDistanceM === 0) continue;
-        const assessment = assessCircleVisibility(origin, body.modelDistanceM);
-        const shift = drawingLongitude - normalizeLongitude(origin.lng);
-        visibleBounds.push(
-          [assessment.bounds[0][0], assessment.bounds[0][1] + shift],
-          [assessment.bounds[1][0], assessment.bounds[1][1] + shift],
-        );
+        if (!status.visible) continue;
+        const assessment = geometry.get(body.id);
+        if (assessment.bounds) {
+          const shift = drawingLongitude - normalizeLongitude(origin.lng);
+          visibleBounds.push(
+            [assessment.bounds[0][0], assessment.bounds[0][1] + shift],
+            [assessment.bounds[1][0], assessment.bounds[1][1] + shift],
+          );
+        }
+        visibleBounds.push([assessment.point.lat, unwrapLongitude(assessment.point.lng, drawingLongitude)]);
       }
       // 中心・zoom・描画領域を確定してから、SVGを使う層を追加する。
       if (element.clientWidth <= 0 || element.clientHeight <= 0) {
@@ -187,15 +266,20 @@ export function createMapController({
         // 有効なviewを作り、サイズを再取得してから初期範囲へ合わせる。
         map.setView(center, 13, { animate: false });
         map.invalidateSize({ pan: false });
-        // 初期表示の範囲だけを合わせる。Phase 2の全体表示UIは追加しない。
-        if (visibleBounds.length) map.fitBounds(visibleBounds, { padding: [24, 24], maxZoom: 16, animate: false });
+        map.fitBounds(visibleBounds, { padding: [40, 40], maxZoom: 16, animate: false });
       } else {
         map.invalidateSize({ pan: false });
-        if (recenter) map.panTo(center, { animate: false });
+        if (fit) map.fitBounds(visibleBounds, { padding: [40, 40], maxZoom: 16, animate: false });
+        else if (recenter) map.panTo(center, { animate: false });
       }
       // 初期viewの調整中に不要なタイル取得・load待ち登録を発生させない。
       if (tileLayer && !map.hasLayer(tileLayer)) tileLayer.addTo(map);
       if (!map.hasLayer(circles)) circles.addTo(map);
+      if (!scaleControl) {
+        // Leaflet標準スケールは地図中央の概略値で、測地計算の検証には使わない。
+        scaleControl = leaflet.control.scale({ metric: true, imperial: false, position: 'bottomleft' });
+        scaleControl.addTo(map);
+      }
       // addToが失敗してもcleanup用の参照を保持する。
       originMarker = leaflet.circleMarker(center, {
         radius: 7,
@@ -208,19 +292,29 @@ export function createMapController({
       });
       originMarker.addTo(map);
       for (const body of bodies) {
-        if (!statuses.get(body.id).visible || body.modelDistanceM === 0) continue;
-        leaflet.circle(center, {
-          radius: body.modelDistanceM,
-          color: body.color,
-          weight: 1.7,
-          opacity: 0.85,
-          fill: false,
-          interactive: false,
-        }).addTo(circles);
+        if (!statuses.get(body.id).visible) continue;
+        const selected = body.id === selectedBodyId;
+        if (displayMode !== 'line' && body.modelDistanceM > 0) {
+          leaflet.circle(center, {
+            radius: body.modelDistanceM,
+            color: body.color,
+            weight: selected ? 3.5 : 1.7,
+            opacity: selected ? 1 : 0.85,
+            fill: false,
+            interactive: true,
+            bubblingMouseEvents: false,
+            className: selected ? 'body-circle is-selected' : 'body-circle',
+          }).on('click', () => onBodySelect(body.id)).addTo(circles);
+        }
+        const point = geometry.get(body.id).point;
+        const markerElement = createBodyMarker(body, [point.lat, unwrapLongitude(point.lng, drawingLongitude)], selected);
+        // Enterで詳細を選択して同期再描画されても、地図内のフォーカスを維持する。
+        if (body.id === focusedBodyId) markerElement.focus({ preventScroll: true });
       }
       // view設定もベクター描画も成功した場合だけ初回完了とする。
       firstView = false;
       lastDrawingLongitude = drawingLongitude;
+      lastRenderSucceeded = true;
     } catch (error) {
       // 部分的な描画を残して、一覧の非表示状態と食い違わせない。
       try {
@@ -230,6 +324,8 @@ export function createMapController({
       } catch (cleanupError) {
         console.error('[Solar System Scaler] map render cleanup failed', cleanupError, cleanupError.stack);
       }
+      // 全解除中も基準位置の描画は行うため、全体の失敗を必ず画面へ伝える。
+      // 対象ごとのON/OFF状態自体は画面制御側のvisibleBodiesに保持される。
       for (const body of bodies) statuses.set(body.id, { visible: false, reason: 'render_failed' });
       notifyError('render_failed', error);
     } finally {
@@ -239,8 +335,14 @@ export function createMapController({
   }
 
   return {
-    updateModel({ origin, bodies, recenter = false }) {
-      return render({ origin, bodies, recenter });
+    updateModel(model) {
+      return render(model);
+    },
+    fitVisible() {
+      if (!map || destroyed || !lastModel) return false;
+      const statuses = render({ ...lastModel, fit: true, moving: true });
+      onRenderStatus(statuses);
+      return lastRenderSucceeded;
     },
     setPickMode(enabled) {
       pickMode = Boolean(enabled);

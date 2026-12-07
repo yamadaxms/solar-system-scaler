@@ -1,4 +1,4 @@
-import { calculateMeanModel, formatDistance, parseOrigin, parseSunDiameter } from './scaler.js';
+import { calculateMeanModel, formatDistance, formatDimension, formatDuration, parseBearing, parseOrigin, parseSunDiameter } from './scaler.js';
 import { loadBodyData } from './data.js';
 import { message } from './messages.js';
 import { createMapController, normalizeLongitude } from './map.js';
@@ -14,7 +14,8 @@ export async function createApp({
   const element = (id) => root.querySelector(`#${id}`);
   const doc = root.ownerDocument;
   const events = new AbortController();
-  const state = { origin: { ...INITIAL_ORIGIN }, sunDiameterM: 1, models: [], data: null };
+  const state = { origin: { ...INITIAL_ORIGIN }, sunDiameterM: 1, models: [], data: null,
+    displayMode: 'rings', bearingDeg: 0, visibleBodies: new Set(), selectedBodyId: 'earth' };
   let map = null;
   let mapAvailable = true;
   let renderFailed = false;
@@ -58,16 +59,34 @@ export async function createApp({
   }
 
   function renderList() {
+    // 行の置換で、キーボード操作中のフォーカスを失わない。
+    const active = doc.activeElement;
+    const focusId = element('body-list').contains(active)
+      ? active.dataset.bodyVisible ?? active.dataset.selectBody : null;
+    const focusKind = active?.hasAttribute('data-body-visible') ? 'bodyVisible' : 'selectBody';
     const fragment = doc.createDocumentFragment();
     for (const body of state.models) {
       const row = doc.createElement('tr');
       row.dataset.bodyId = body.id;
+      row.classList.toggle('is-selected', body.id === state.selectedBodyId);
       const name = doc.createElement('td');
+      const checkbox = doc.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = state.visibleBodies.has(body.id);
+      checkbox.dataset.bodyVisible = body.id;
+      checkbox.setAttribute('aria-label', `${body.name.ja}を地図に表示`);
       const dot = doc.createElement('span');
       dot.className = 'body-dot';
       dot.style.backgroundColor = body.color;
       dot.setAttribute('aria-hidden', 'true');
-      name.append(dot, doc.createTextNode(body.name.ja));
+      const select = doc.createElement('button');
+      select.type = 'button';
+      select.className = 'body-select';
+      select.dataset.selectBody = body.id;
+      select.setAttribute('aria-pressed', String(body.id === state.selectedBodyId));
+      select.setAttribute('aria-controls', 'body-details');
+      select.append(dot, doc.createTextNode(body.name.ja));
+      name.append(checkbox, select);
       const distance = doc.createElement('td');
       distance.dataset.modelDistance = String(body.modelDistanceM);
       distance.textContent = formatDistance(body.modelDistanceM);
@@ -78,7 +97,7 @@ export async function createApp({
       statusCell.classList.toggle('is-hidden', !mapState?.visible);
       row.append(name, distance, statusCell);
       fragment.append(row);
-      if (mapState?.reason && !mapState.visible) {
+      if (mapState?.reason && !mapState.visible && state.visibleBodies.has(body.id)) {
         const reasonRow = doc.createElement('tr');
         const reason = doc.createElement('td');
         reason.colSpan = 3;
@@ -89,19 +108,103 @@ export async function createApp({
       }
     }
     element('body-list').replaceChildren(fragment);
+    if (focusId) {
+      [...element('body-list').querySelectorAll('input,button')]
+        .find((control) => control.dataset[focusKind] === focusId)?.focus({ preventScroll: true });
+    }
+    element('visible-count').textContent = `${state.visibleBodies.size} / ${state.models.length}天体`;
     const earth = state.models.find((body) => body.id === 'earth');
     element('earth-distance').textContent = formatDistance(earth.modelDistanceM);
     element('sun-summary').textContent = formatDistance(state.sunDiameterM);
   }
 
+  function renderLegend() {
+    const items = state.models.filter((body) => state.visibleBodies.has(body.id)).map((body) => {
+      const item = doc.createElement('li');
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.dataset.legendBody = body.id;
+      button.setAttribute('aria-pressed', String(body.id === state.selectedBodyId));
+      button.setAttribute('aria-controls', 'body-details');
+      const dot = doc.createElement('span');
+      dot.className = 'body-dot';
+      dot.style.backgroundColor = body.color;
+      dot.setAttribute('aria-hidden', 'true');
+      button.append(dot, doc.createTextNode(body.name.ja));
+      const mapState = visibility.get(body.id);
+      if (mapState?.reason) button.title = message(mapState.reason);
+      item.append(button);
+      return item;
+    });
+    if (!items.length) {
+      const item = doc.createElement('li');
+      item.textContent = message('noVisibleBodies');
+      items.push(item);
+    }
+    const focused = doc.activeElement?.dataset.legendBody;
+    element('legend').replaceChildren(...items);
+    if (focused) [...element('legend').querySelectorAll('button')]
+      .find((button) => button.dataset.legendBody === focused)?.focus({ preventScroll: true });
+  }
+
+  function renderDetails() {
+    const body = state.models.find((model) => model.id === state.selectedBodyId);
+    if (!body) return;
+    element('details-heading').textContent = `${body.name.ja}の詳細 · 平均距離モデル`;
+    const grid = doc.createElement('dl');
+    grid.className = 'body-details-grid';
+    const number = (value, digits = 4) => new Intl.NumberFormat('ja-JP', { maximumFractionDigits: digits }).format(value);
+    const fields = [
+      ['name', '天体名', `${body.name.ja} / ${body.name.en}`, body.id],
+      ['type', '分類', message(body.type), body.type],
+      ['diameterKm', '実際の直径（採用値）', `${number(body.diameterKm)} km`, body.diameterKm],
+      ['semiMajorAxisAu', '採用した軌道長半径', body.semiMajorAxisAu == null ? '該当なし（起点）' : `${number(body.semiMajorAxisAu, 8)} AU`, body.semiMajorAxisAu ?? ''],
+      ['modelDiameterM', '模型直径', formatDimension(body.modelDiameterM), body.modelDiameterM],
+      ['modelDistanceM', '太陽からの模型距離', formatDistance(body.modelDistanceM), body.modelDistanceM],
+      ['meanDistanceKm', '採用距離の実寸値', `${number(body.meanDistanceKm, 3)} km`, body.meanDistanceKm],
+      ['lightTravelTimeS', '光到達時間（採用距離・片道）', formatDuration(body.lightTravelTimeS), body.lightTravelTimeS],
+    ];
+    for (const [key, label, text, value] of fields) {
+      const group = doc.createElement('div');
+      const term = doc.createElement('dt'); term.textContent = label;
+      const description = doc.createElement('dd');
+      description.dataset.detailField = key;
+      description.dataset.value = String(value);
+      description.textContent = text;
+      group.append(term, description); grid.append(group);
+    }
+    const note = doc.createElement('p'); note.className = 'body-detail-note';
+    note.textContent = `軌道長半径による固定モデルです。指定日時の実距離ではありません。アイコンの大きさは視認用で、模型直径とは異なります。${body.semiMajorAxisEpoch ? ` 基準: ${body.semiMajorAxisEpoch}。` : ''} ${body.notes ?? ''}`;
+    const sources = doc.createElement('p'); sources.className = 'detail-sources';
+    sources.append(doc.createTextNode('出典: '));
+    for (const id of new Set([body.diameterSourceId, body.semiMajorAxisSourceId].filter(Boolean))) {
+      const source = state.data.sources.find((entry) => entry.id === id);
+      if (!source) continue;
+      const link = doc.createElement('a'); link.href = source.url; link.textContent = source.title ?? source.id;
+      sources.append(link);
+    }
+    element('body-details').replaceChildren(grid, note, sources);
+  }
+
+  function renderInformation() { renderList(); renderLegend(); renderDetails(); }
+
+  function selectBody(id) {
+    if (!state.models.some((body) => body.id === id)) return;
+    state.selectedBodyId = id;
+    element('body-detail-panel').open = true;
+    render();
+  }
+
   function render({ recenter = false } = {}) {
     state.models = calculateMeanModel(state.data, state.sunDiameterM);
-    visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: 'mapUnavailable' }]));
+    visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: state.visibleBodies.has(body.id) ? 'map_unavailable' : 'user_hidden' }]));
     // 地図の成否より先に計算値を表示し、地図例外が一覧更新を妨げないようにする。
-    renderList();
+    renderInformation();
     if (map) {
       try {
-        visibility = map.updateModel({ origin: state.origin, bodies: state.models, recenter });
+        visibility = map.updateModel({ origin: state.origin, bodies: state.models, recenter,
+          displayMode: state.displayMode, bearingDeg: state.bearingDeg,
+          visibleBodies: state.visibleBodies, selectedBodyId: state.selectedBodyId });
         // 再描画成功時は描画エラーのみを解除し、タイル障害は維持する。
         renderFailed = [...visibility.values()].some((item) => item.reason === 'render_failed');
         refreshMapStatus();
@@ -109,9 +212,9 @@ export async function createApp({
         console.error('[Solar System Scaler] map update failed', error, error.stack);
         renderFailed = true;
         refreshMapStatus();
-        visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: 'mapRender' }]));
+        visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: state.visibleBodies.has(body.id) ? 'render_failed' : 'user_hidden' }]));
       }
-      renderList();
+      renderInformation();
     }
   }
 
@@ -164,6 +267,50 @@ export async function createApp({
   }
 
   const on = (id, type, callback) => element(id).addEventListener(type, callback, { signal: events.signal });
+  on('display-mode', 'change', () => {
+    const mode = element('display-mode').value;
+    if (!['rings', 'line'].includes(mode)) return;
+    state.displayMode = mode;
+    element('bearing-controls').hidden = mode !== 'line';
+    element('map-mode-label').textContent = `太陽起点 · ${message(mode)}`;
+    render();
+  });
+  function setBearing(value, sync = false) {
+    try {
+      state.bearingDeg = parseBearing(value);
+      fieldError('bearing-error', ['line-bearing']);
+      if (sync) element('line-bearing').value = state.bearingDeg;
+      element('bearing-slider').value = state.bearingDeg;
+      element('bearing-slider').setAttribute('aria-valuetext', `${state.bearingDeg}度`);
+      render();
+    } catch (error) { fieldError('bearing-error', ['line-bearing'], error.message); }
+  }
+  on('line-bearing', 'input', () => setBearing(element('line-bearing').value));
+  on('bearing-slider', 'input', () => setBearing(element('bearing-slider').value, true));
+  on('select-all', 'click', () => { state.visibleBodies = new Set(state.models.map((body) => body.id)); render(); });
+  on('clear-all', 'click', () => { state.visibleBodies.clear(); render(); });
+  on('body-list', 'change', (event) => {
+    const id = event.target.dataset.bodyVisible;
+    if (!state.models.some((body) => body.id === id)) return;
+    if (event.target.checked) state.visibleBodies.add(id);
+    else state.visibleBodies.delete(id);
+    render();
+  });
+  on('body-list', 'click', (event) => {
+    const button = event.target.closest('[data-select-body]');
+    if (button) selectBody(button.dataset.selectBody);
+  });
+  on('legend', 'click', (event) => {
+    const button = event.target.closest('[data-legend-body]');
+    if (button) selectBody(button.dataset.legendBody);
+  });
+  on('fit-visible', 'click', () => {
+    try { if (!map?.fitVisible()) status('fitFailed'); }
+    catch (error) {
+      console.error('[Solar System Scaler] map fit failed', error, error.stack);
+      status('fitFailed');
+    }
+  });
   on('sun-diameter', 'input', () => setScale(element('sun-diameter').value, { sync: false, unit: element('diameter-unit').value }));
   on('sun-diameter', 'change', () => {
     if (!element('scale-error').hidden) return;
@@ -207,6 +354,7 @@ export async function createApp({
   try {
     state.data = await loadData();
     if (destroyed) return null;
+    state.visibleBodies = new Set(state.data.bodies.map((body) => body.id));
     root.querySelectorAll('input, select, button').forEach((control) => { control.disabled = false; });
     element('data-status').textContent = '';
     element('data-version').textContent = `天体データ: ${state.data.dataVersion}`;
@@ -224,6 +372,7 @@ export async function createApp({
       map = mapFactory({
         element: element('map'),
         onOriginPick: setOrigin,
+        onBodySelect: selectBody,
         onTileStatus: (value) => {
           const failed = value === 'error' || value?.status === 'error';
           tileStatusKey = failed ? 'tilesError' : 'tilesReady';
@@ -239,7 +388,7 @@ export async function createApp({
           visibility = statuses;
           renderFailed = [...statuses.values()].some((item) => item.reason === 'render_failed');
           refreshMapStatus();
-          renderList();
+          renderInformation();
         },
       });
     } catch (error) {
@@ -250,6 +399,7 @@ export async function createApp({
     if (!map || !mapAvailable) {
       element('pick-origin').disabled = true;
       element('use-map-center').disabled = true;
+      element('fit-visible').disabled = true;
     }
     syncScaleInputs();
     render({ recenter: true });
@@ -259,7 +409,10 @@ export async function createApp({
   }
 
   return {
-    getState: () => ({ origin: { ...state.origin }, sunDiameterM: state.sunDiameterM, models: state.models.map((body) => ({ ...body })) }),
+    getState: () => ({ origin: { ...state.origin }, sunDiameterM: state.sunDiameterM,
+      displayMode: state.displayMode, bearingDeg: state.bearingDeg,
+      visibleBodies: [...state.visibleBodies], selectedBodyId: state.selectedBodyId,
+      models: state.models.map((body) => ({ ...body })) }),
     destroy: () => { destroyed = true; geoRequestId += 1; events.abort(); map?.destroy(); },
   };
 }

@@ -16,7 +16,7 @@
   <div data-solar-app>
     <header class="site-header">
       <div class="brand"><span class="brand-symbol" aria-hidden="true">☉</span><div><h1>Solar System Scaler</h1><p>太陽系を、いつもの街のスケールで。</p></div></div>
-      <span class="phase-label">Phase 1 · 平均距離モデル</span>
+      <span class="phase-label">Phase 2 · 平均距離モデル</span>
     </header>
     <main class="workspace">
       <aside class="sidebar" aria-label="設定と天体一覧">
@@ -33,11 +33,21 @@
           <input id="scale-slider" type="range" min="-2" max="2" step="0.01" value="0" aria-valuetext="1メートル" disabled>
           <div class="range-labels" aria-hidden="true"><span>1cm</span><span>1m</span><span>100m</span></div>
           <div class="presets" aria-label="縮尺のプリセット"><button type="button" data-diameter="0.1" disabled>10cm</button><button type="button" data-diameter="1" disabled>1m</button><button type="button" data-diameter="10" disabled>10m</button></div>
+          <div class="display-controls">
+            <label for="display-mode">配置のしかた</label>
+            <select id="display-mode" disabled><option value="rings">同心円</option><option value="line">直線配置</option></select>
+            <div id="bearing-controls" hidden>
+              <label for="line-bearing">直線の方位（北0°・東90°）</label>
+              <input id="line-bearing" type="number" min="0" max="360" step="any" value="0" aria-describedby="bearing-error" disabled>
+              <label class="sr-only" for="bearing-slider">直線の方位をスライダーで変更</label>
+              <input id="bearing-slider" type="range" min="0" max="360" step="1" value="0" disabled>
+              <p id="bearing-error" class="field-error" role="alert" hidden></p>
+            </div>
+          </div>
           <div class="model-summary" aria-live="polite"><span>太陽が <strong id="sun-summary">1m</strong> なら、地球は</span><strong id="earth-distance">—</strong><span>先。身近な道のりに置き換えてみましょう。</span></div>
         </section>
         <section class="origin-settings" aria-labelledby="origin-heading">
-          <div class="section-heading"><span class="eyebrow">STARTING POINT</span><h2 id="origin-heading">太陽を置く場所</h2></div>
-          <p class="origin-readout" id="origin-readout">北緯43.061800° · 東経141.354500°</p>
+          <details class="origin-disclosure"><summary><span class="eyebrow">STARTING POINT</span><h2 id="origin-heading">太陽を置く場所</h2><span class="origin-readout" id="origin-readout">北緯43.061800° · 東経141.354500°</span></summary>
           <div class="origin-buttons"><button id="pick-origin" type="button" aria-pressed="false" disabled>地図をクリックして指定</button><button id="use-location" type="button" disabled>現在地を使う</button><button id="use-map-center" type="button" disabled>地図の中心を起点にする</button></div>
           <form id="coordinate-form" novalidate>
             <div class="coordinate-fields"><div><label for="latitude">緯度（°）</label><input id="latitude" type="number" inputmode="decimal" min="-90" max="90" step="any" value="43.0618" aria-describedby="coordinate-error" disabled></div><div><label for="longitude">経度（°）</label><input id="longitude" type="number" inputmode="decimal" min="-180" max="180" step="any" value="141.3545" aria-describedby="coordinate-error" disabled></div></div>
@@ -46,21 +56,25 @@
           </form>
           <p class="field-help">地図を移動するだけでは、太陽の位置は変わりません。</p>
           <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+          </details>
         </section>
         <section class="body-section" aria-labelledby="bodies-heading">
-          <div class="list-heading"><h2 id="bodies-heading">太陽からの模型距離</h2><span>10天体</span></div>
-          <p class="field-help">軌道長半径を使った代表値です。</p>
+          <div class="list-heading"><h2 id="bodies-heading">太陽からの模型距離</h2><span id="visible-count">10 / 10天体</span></div>
+          <div class="selection-actions"><button type="button" id="select-all" disabled>全選択</button><button type="button" id="clear-all" disabled>全解除</button></div>
+          <p class="field-help">チェックで表示切替、天体名で詳細を選択。</p>
           <table class="body-table"><caption class="sr-only">平均距離モデルの天体一覧。縮尺変更で距離が更新されます。</caption><thead><tr><th scope="col">天体</th><th scope="col">模型距離</th><th scope="col">地図</th></tr></thead><tbody id="body-list"></tbody></table>
           <p id="data-status" role="status">データを読み込んでいます…</p>
           <details class="sources"><summary>データの出典・バージョン</summary><p id="data-version"></p><p>直径は体積平均半径の2倍。距離はJ2000の軌道長半径による固定モデルで、現在位置ではありません。地球の代表値は地球・月系重心に基づきます。</p><ul id="data-sources"></ul><p><a href="./THIRD-PARTY-NOTICES.md">外部データ・ライブラリの利用条件</a></p></details>
         </section>
       </aside>
       <section class="map-section" aria-label="太陽系の模型を重ねた地図">
-        <div class="map-toolbar"><div><span class="eyebrow">YOUR NEIGHBORHOOD, OUR SOLAR SYSTEM</span><h2>街の上に太陽系を描く</h2></div><span class="map-badge"><i aria-hidden="true"></i>太陽起点 · 同心円</span></div>
+        <div class="map-toolbar"><div><span class="eyebrow">YOUR NEIGHBORHOOD, OUR SOLAR SYSTEM</span><h2>街の上に太陽系を描く</h2></div><div class="map-tools"><span class="map-badge" id="map-mode-label">太陽起点 · 同心円</span><button type="button" id="fit-visible" disabled>表示対象の全体を表示</button></div></div>
         <p id="map-status" class="map-status" role="status" aria-live="polite">地図を準備しています…</p>
         <div id="map" tabindex="0" aria-label="地図。矢印キーで移動、プラス・マイナスで拡大縮小できます。"></div>
-        <div class="map-note"><span class="sun-key" aria-hidden="true"></span><p>円の半径は太陽からの模型距離です。太陽の印は視認用です。<br>同心円は球面による近似で、WGS84楕円体上の厳密な等距離線ではありません。</p></div>
-        <p class="map-limit-note">極域など安全に描けない円は地図のみ非表示にし、一覧の数値は維持します。月・探査機・日時指定はPhase 3で追加予定です。</p>
+        <ul id="legend" class="body-legend" aria-label="表示中の天体の凡例"></ul>
+        <details id="body-detail-panel" class="body-detail-panel" open><summary id="details-heading">天体の詳細</summary><div id="body-details" aria-live="polite"></div></details>
+        <div class="map-note"><span class="sun-key" aria-hidden="true"></span><p>アイコンは視認用のサイズです。実際の模型直径は詳細欄で確認できます。<br>同心円は球面近似、直線配置の位置はWGS84楕円体で計算します。地図の距離スケールは概略です。</p></div>
+        <p class="map-limit-note">安全に描けない対象は地図のみ非表示にし、計算・一覧・詳細を維持します。同心円モードのアイコンは北側の目安位置です。月・探査機・日時指定はPhase 3で追加予定です。</p>
       </section>
     </main>
     <footer class="site-footer"><span>宇宙の広さを、歩ける距離から。</span><span>教育用の近似モデル · 測量・研究用途の精度は保証しません</span></footer>

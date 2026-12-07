@@ -81,6 +81,39 @@ label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
 .solar-origin-icon span { display: block; border: 3px solid #9a6611; border-radius: 50%; background: #f8c654; width: 20px; height: 20px; box-shadow: 0 0 0 5px #fff9; }
 .leaflet-control-attribution { font-size: 10px; }
 #map.is-picking { cursor: crosshair; }
+.display-controls { margin-top: 17px; padding-top: 12px; border-top: 1px solid var(--line); }
+.display-controls select { width: 100%; padding: 8px; }
+#bearing-controls { margin-top: 12px; }
+#line-bearing { width: 100%; padding: 7px 10px; }
+#bearing-slider { width: 100%; accent-color: var(--blue); margin-top: 10px; }
+.origin-disclosure summary { cursor: pointer; }
+.origin-disclosure summary h2 { display: inline; }
+.origin-disclosure .origin-readout { display: block; margin: 6px 0 12px; }
+.selection-actions { display: flex; gap: 7px; margin-top: 10px; }
+.selection-actions button { padding: 4px 12px; min-height: 31px; font-size: 11px; }
+.body-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--blue); vertical-align: middle; margin: 0 6px 0 0; cursor: pointer; }
+.body-select { background: none; border: none; padding: 2px; min-height: 30px; font-size: 12px; font-weight: 600; }
+.body-select[aria-pressed="true"] { background: #e7f0f6; color: var(--blue); border-radius: 4px; }
+.body-table tr.is-selected td { background: #f2f7fa; }
+.map-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+#fit-visible { font-size: 11px; min-height: 32px; }
+.body-legend { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.body-legend button { border: none; background: none; font-size: 11px; min-height: 28px; padding: 2px; }
+.body-legend button[aria-pressed="true"] { background: #e0edf5; color: var(--blue); }
+.body-detail-panel { margin-top: 12px; border: 1px solid var(--line); border-radius: 7px; background: white; padding: 12px 15px; font-size: 12px; }
+.body-detail-panel summary { cursor: pointer; color: var(--blue); font-weight: 700; font-size: 14px; }
+.body-details-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px 16px; margin: 12px 0 8px; }
+.body-details-grid div { min-width: 0; }
+.body-details-grid dt { color: var(--muted); font-size: 10px; }
+.body-details-grid dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.body-detail-note, .detail-sources { font-size: 10px; color: var(--muted); margin-top: 6px; }
+.detail-sources a { margin-right: 12px; }
+.body-map-icon { background: transparent; border: none; }
+.body-map-icon .body-icon-dot { display: block; width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px #17263b80; }
+.body-map-icon .body-icon-label { display: block; margin: 3px 0 0 -24px; width: 64px; text-align: center; color: #17263b; text-shadow: -1px -1px white, 1px 1px white, 1px -1px white, -1px 1px white; font-size: 11px; font-weight: 700; }
+.body-map-icon.is-selected .body-icon-dot { outline: 3px solid #d38300; outline-offset: 2px; }
+@media (max-width: 1000px) { .body-details-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 650px) { .body-details-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .map-tools { align-items: flex-start; } }
 @media (min-width: 1450px) { .workspace { grid-template-columns: 370px minmax(0, 1fr); } .sidebar section { padding-left: 30px; padding-right: 30px; } }
 @media (max-width: 900px) { .workspace { grid-template-columns: minmax(280px, 320px) minmax(0, 1fr); } .map-section { padding: 22px 18px; } .map-toolbar { display: block; } .map-badge { margin-top: 8px; } .map-toolbar h2 { font-size: 18px; } .sidebar section { padding: 20px; } }
 @media (max-width: 650px) { .site-header { padding: 18px; } .phase-label { display: none; } .brand-symbol { font-size: 38px; } .workspace { display: flex; flex-direction: column; } .sidebar { width: 100%; border-right: 0; } .map-section { position: static; width: 100%; order: -1; padding: 20px 15px; } #map { height: 420px; min-height: 300px; } .map-toolbar { display: flex; } .map-badge { display: none; } .map-toolbar .eyebrow { font-size: 8px; } .site-footer { flex-direction: column; gap: 4px; padding: 17px; } .sidebar section { padding: 23px; } }

@@ -1,10 +1,13 @@
-import { calculateMeanModel, parseNumber, parseSunDiameter, parseOrigin } from '../js/scaler.js';
+import { calculateMeanModel, parseNumber, parseSunDiameter, parseOrigin, parseBearing, formatDimension, formatDuration } from '../js/scaler.js';
 import { loadBodyData, validateBodyData } from '../js/data.js';
 import { createApp } from '../js/app.js';
 import { createMapController, normalizeLongitude, assessCircleVisibility } from '../js/map.js';
+import { destinationPoint, normalizeBearing } from '../js/geodesy.js';
+import { runPhase2MapTests } from './phase2-map-tests.js';
 
 const results = [];
 const browserErrors = [];
+const geodesyEndpoints = [];
 window.addEventListener('error', (event) => browserErrors.push(event.message));
 window.addEventListener('unhandledrejection', (event) => browserErrors.push(String(event.reason)));
 const assert = (condition, message = 'assertion failed') => { if (!condition) throw new Error(message); };
@@ -31,7 +34,7 @@ try {
     const root = template.querySelector('[data-solar-app]').cloneNode(true);
     root.classList.add('test-fixture');
     document.body.append(root);
-    const mapRecord = { options: null, updates: [], picking: false, center: { lat: 35, lng: 139 } };
+    const mapRecord = { options: null, updates: [], picking: false, fits: 0, center: { lat: 35, lng: 139 } };
     const app = await createApp({ root, geolocation, loadData, mapFactory: (options) => {
       if (mapThrows) throw new Error('map failure');
       mapRecord.options = options;
@@ -39,10 +42,11 @@ try {
         updateModel(model) {
           mapRecord.updates.push(model);
           if (updateThrows) throw new Error('render failure');
-          return new Map(model.bodies.map((body) => [body.id, { visible: true, reason: null }]));
+          return new Map(model.bodies.map((body) => [body.id, { visible: model.visibleBodies.has(body.id), reason: model.visibleBodies.has(body.id) ? null : 'user_hidden' }]));
         },
         getCenter: () => ({ ...mapRecord.center }),
         setPickMode: (value) => { mapRecord.picking = value; },
+        fitVisible: () => { mapRecord.fits++; return true; },
         destroy: () => {},
       };
     } });
@@ -371,13 +375,110 @@ try {
     assert(!template.querySelector('script[src^="https:"]'), 'ライブラリは同梱');
     assert(template.querySelector('meta[name="referrer"]').content === 'strict-origin-when-cross-origin');
   });
+  // GeographicLibが生成した座標とWGS84のECEF位置で比較する。
+  // 実装の目的点関数を期待値生成や逆解の代用には使わない。
+  const geodesyReference = await (await fetch('./fixtures/geodesy-reference.json')).json();
+  const ecef = ({ lat, lng }) => {
+    const latitude = lat * Math.PI / 180; const longitude = lng * Math.PI / 180;
+    const f = 1 / 298.257223563; const e2 = f * (2 - f);
+    const n = 6378137 / Math.sqrt(1 - e2 * Math.sin(latitude) ** 2);
+    return [n * Math.cos(latitude) * Math.cos(longitude), n * Math.cos(latitude) * Math.sin(longitude), n * (1 - e2) * Math.sin(latitude)];
+  };
+  for (const item of geodesyReference.cases) {
+    await test(`独立WGS84目的点: ${item.id}`, () => {
+      const point = destinationPoint(item.origin, item.distanceM, item.bearingDeg);
+      geodesyEndpoints.push({ id: item.id, point });
+      const actual = ecef(point); const expected = ecef(item.expected);
+      const errorM = Math.hypot(...actual.map((value, index) => value - expected[index]));
+      assert(errorM <= 0.0001, `終点位置誤差 ${errorM}m`);
+      if (item.distanceM > 0) assert(errorM / item.distanceM <= 0.001, `距離に対する終点誤差 ${errorM / item.distanceM}`);
+      if (item.distanceM === 0) assert(point.lat === item.origin.lat && point.lng === normalizeLongitude(item.origin.lng));
+    });
+  }
+  await test('WGS84計算の入力検証・方位正規化', () => {
+    for (const origin of [null, {}, { lat: 91, lng: 0 }, { lat: 0, lng: 181 }, { lat: NaN, lng: 0 }]) rejects(() => destinationPoint(origin, 1, 0));
+    for (const distance of [-1, Infinity, NaN, '1']) rejects(() => destinationPoint({ lat: 0, lng: 0 }, distance, 0));
+    for (const bearing of [Infinity, NaN, '0']) rejects(() => destinationPoint({ lat: 0, lng: 0 }, 1, bearing));
+    assert(normalizeBearing(360) === 0 && normalizeBearing(-90) === 270);
+  });
+  await test('方位入力の0・360・任意方位・範囲外', () => {
+    assert(parseBearing('0') === 0 && parseBearing('360') === 360 && parseBearing('37.5') === 37.5);
+    ['', 'NaN', '-0.1', '360.1', 'Infinity'].forEach(value => rejects(() => parseBearing(value)));
+  });
+  const detailReference = await (await fetch('./fixtures/detail-reference.json')).json();
+  await test('全10天体の光到達時間: 独立Decimal参照・縮尺に依存しない', () => {
+    for (const scale of [0.01, 1, 100]) {
+      for (const body of calculateMeanModel(data, scale)) near(body.lightTravelTimeS, Number(detailReference.lightTravelTimeS[body.id]), 1e-12);
+    }
+    assert(formatDimension(0.009).includes('mm') && formatDimension(1).includes('m'));
+    assert(formatDuration(0).includes('秒') && formatDuration(499).includes('分') && formatDuration(20000).includes('時間'));
+  });
+  await test('Phase2 UI: 両モードで同じ数値・方位入力とスライダー・不正値維持', async () => {
+    const ui = await uiFixture();
+    try {
+      const distances = ui.app.getState().models.map(body => body.modelDistanceM);
+      ui.find('display-mode').value = 'line'; ui.find('display-mode').dispatchEvent(new Event('change'));
+      assert(ui.app.getState().displayMode === 'line' && !ui.find('bearing-controls').hidden);
+      assert(ui.app.getState().bearingDeg === 0);
+      for (const value of ['90', '180', '270', '37.5', '360']) {
+        ui.find('line-bearing').value = value; ui.find('line-bearing').dispatchEvent(new Event('input'));
+        assert(ui.app.getState().bearingDeg === Number(value));
+      }
+      for (const value of ['', '-1', '361']) {
+        ui.find('line-bearing').value = value; ui.find('line-bearing').dispatchEvent(new Event('input'));
+        assert(ui.app.getState().bearingDeg === 360 && !ui.find('bearing-error').hidden);
+      }
+      ui.find('bearing-slider').value = '123'; ui.find('bearing-slider').dispatchEvent(new Event('input'));
+      assert(ui.app.getState().bearingDeg === 123 && ui.find('line-bearing').value === '123' && ui.find('bearing-error').hidden);
+      assert(ui.app.getState().models.every((body, index) => body.modelDistanceM === distances[index]));
+      ui.find('display-mode').value = 'rings'; ui.find('display-mode').dispatchEvent(new Event('change'));
+      assert(ui.find('bearing-controls').hidden && ui.app.getState().displayMode === 'rings');
+    } finally { ui.destroy(); }
+  });
+  await test('Phase2 UI: 全解除・全選択・個別切替・凡例・フォーカス維持', async () => {
+    const ui = await uiFixture();
+    try {
+      ui.find('clear-all').click();
+      assert(ui.app.getState().visibleBodies.length === 0 && ui.root.querySelectorAll('tr[data-body-id]').length === 10);
+      assert(ui.find('legend').textContent.includes('基準位置') && ui.find('body-details').textContent.includes('107.516'));
+      ui.find('select-all').click();
+      assert(ui.app.getState().visibleBodies.length === 10 && ui.find('legend').querySelectorAll('button').length === 10);
+      const checkbox = ui.root.querySelector('[data-body-visible="earth"]');
+      checkbox.checked = false; checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+      assert(!ui.app.getState().visibleBodies.includes('earth') && ui.find('legend').querySelectorAll('button').length === 9);
+      ui.root.querySelector('[data-select-body="pluto"]').click();
+      assert(ui.app.getState().selectedBodyId === 'pluto' && ui.find('details-heading').textContent.includes('冥王星'));
+      ui.find('legend').querySelector('[data-legend-body="mars"]').click();
+      assert(ui.app.getState().selectedBodyId === 'mars');
+      ui.find('fit-visible').click(); assert(ui.mapRecord.fits === 1);
+    } finally { ui.destroy(); }
+  });
+  await test('Phase2 UI: 詳細の全項目・データ出典・地図障害時も更新', async () => {
+    const ui = await uiFixture({ updateThrows: true });
+    try {
+      for (const id of ['earth', 'sun', 'pluto']) {
+        ui.root.querySelector(`[data-select-body="${id}"]`).click();
+        const body = ui.app.getState().models.find(item => item.id === id);
+        for (const key of ['diameterKm', 'modelDiameterM', 'modelDistanceM', 'lightTravelTimeS']) {
+          near(Number(ui.find('body-details').querySelector(`[data-detail-field="${key}"]`).dataset.value), body[key]);
+        }
+        assert(ui.find('body-details').querySelectorAll('.detail-sources a').length >= 1);
+        assert(ui.find('body-details').textContent.includes('指定日時の実距離ではありません'));
+      }
+      ui.root.querySelector('[data-diameter="10"]').click();
+      const model = ui.app.getState().models.find(body => body.id === 'pluto');
+      near(Number(ui.find('body-details').querySelector('[data-detail-field="modelDistanceM"]').dataset.value), model.modelDistanceM);
+      assert(ui.root.querySelectorAll('tr[data-body-id]').length === 10);
+    } finally { ui.destroy(); }
+  });
+  await runPhase2MapTests({ test, assert, near, data, template, createApp, createMapController });
   await test('ブラウザの未捕捉例外・Promise失敗がない', () => assert(browserErrors.length === 0, browserErrors.join('; ')));
 } catch (error) {
   await test('テスト初期化', () => { throw error; });
 }
 
 const failed = results.filter((item) => !item.passed);
-const report = { done: true, passed: results.length - failed.length, failed: failed.length, results, browserErrors };
+const report = { done: true, passed: results.length - failed.length, failed: failed.length, results, browserErrors, geodesyEndpoints };
 window.__testResults = report;
 document.documentElement.dataset.testStatus = failed.length ? 'failed' : 'passed';
 document.querySelector('#test-summary').textContent = `${report.passed}件成功 / ${report.failed}件失敗。OSM実タイル取得なし。`;

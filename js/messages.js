@@ -1,9 +1,20 @@
-// Phase 1は日本語。文言を集約し、Phase 4の日英切替へ引き継ぐ。
+// Phase 2は日本語。文言を集約し、Phase 4の日英切替へ引き継ぐ。
 export const messages = Object.freeze({
   scaleRange: '太陽の模型直径は0.01～100m（1～10,000cm）で入力してください。',
   invalidNumber: '空欄や文字列を避け、有限の数値を入力してください。',
   invalidUnit: '単位を選び直してください。',
   coordinateRange: '緯度は−90～90°、経度は−180～180°で入力してください。',
+  bearingRange: '方位は0～360°で入力してください（北0°・東90°・南180°・西270°）。',
+  rings: '同心円',
+  line: '直線配置',
+  star: '恒星',
+  planet: '惑星',
+  'dwarf-planet': '準惑星',
+  user_hidden: '表示設定により非表示です。',
+  destination_outside_mercator: '目的地点がWeb Mercatorの表示可能緯度を超えています。',
+  destination_failed: '目的地点を計算できないため地図に表示できません。',
+  noVisibleBodies: '天体はすべて非表示です。太陽の基準位置は維持しています。',
+  fitFailed: '表示範囲を変更できませんでした。計算と詳細情報は利用できます。',
   originUpdated: '起点を変更しました。',
   pickOn: '地図をクリックすると起点を変更できます。もう一度ボタンを押すと解除します。',
   pickOff: '地図クリック指定を解除しました。',
@@ -30,7 +41,7 @@ export const messages = Object.freeze({
   invalid_radius: '円の半径が不正なため地図に表示できません。',
   circle_outside_mercator: 'この円は安全に描画できる緯度範囲を超えます。',
   map_unavailable: '地図を利用できません。計算値は維持しています。',
-  render_failed: '円の描画に失敗しました。計算値は維持しています。',
+  render_failed: '地図の描画に失敗しました。計算値は維持しています。',
 });
 
 export function message(key) {

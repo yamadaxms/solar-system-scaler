@@ -30,10 +30,16 @@ export function parseOrigin(latitude, longitude) {
   return { lat, lng };
 }
 
+export function parseBearing(value) {
+  const bearing = parseNumber(value);
+  if (bearing < 0 || bearing > 360) throw new RangeError('bearingRange');
+  return bearing;
+}
+
 // 天文定数は配布データだけから受け取る。日時の位置計算はPhase 3で追加する。
 export function calculateMeanModel(data, sunDiameterM) {
   parseSunDiameter(sunDiameterM);
-  const { auKm, sunDiameterKm } = data.constants;
+  const { auKm, sunDiameterKm, speedOfLightKmS } = data.constants;
   return data.bodies.map((body) => {
     const meanDistanceKm = body.id === 'sun' ? 0 : body.semiMajorAxisAu * auKm;
     return {
@@ -41,8 +47,20 @@ export function calculateMeanModel(data, sunDiameterM) {
       meanDistanceKm,
       modelDistanceM: meanDistanceKm / sunDiameterKm * sunDiameterM,
       modelDiameterM: body.diameterKm / sunDiameterKm * sunDiameterM,
+      lightTravelTimeS: meanDistanceKm / speedOfLightKmS,
     };
   });
+}
+
+export function formatDimension(meters) {
+  const millimeters = meters < 1;
+  return `${new Intl.NumberFormat('ja-JP', { maximumSignificantDigits: 6 }).format(millimeters ? meters * 1000 : meters)} ${millimeters ? 'mm' : 'm'}`;
+}
+
+export function formatDuration(seconds) {
+  const unit = seconds >= 3600 ? '時間' : seconds >= 60 ? '分' : '秒';
+  const divisor = seconds >= 3600 ? 3600 : seconds >= 60 ? 60 : 1;
+  return `${new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 3 }).format(seconds / divisor)} ${unit}`;
 }
 
 export function formatDistance(meters) {

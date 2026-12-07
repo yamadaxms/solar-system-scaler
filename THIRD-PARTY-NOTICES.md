@@ -1,6 +1,6 @@
 # 外部ライブラリ・データの出典と利用条件
 
-確認日: 2026-12-06。独自開発部分のライセンスは当面設定していません。以下の第三者のライセンス・利用条件は別途適用されます。
+確認日: 2026-12-07。独自開発部分のライセンスは当面設定していません。以下の第三者のライセンス・利用条件は別途適用されます。
 
 ## Leaflet 1.9.4
 
@@ -27,6 +27,12 @@
 
 配布JSONには数値と採用定義・単位・基準時点・取得日・出典を記録しています。軌道長半径は教育用平均モデルの固定代表値であり、現在の位置や厳密な距離の時間平均ではありません。数値を引用した出典を示すものであり、NASA/JPLによる本アプリの推奨・認証を意味しません。画像・ロゴを転載していません。
 
+## Phase 2の測地計算と独立検証
+
+本番の目的地点計算は`js/geodesy.js`の独立実装で、追加の実行時ライブラリはありません。[NGAのWGS84公式資料](https://earth-info.nga.mil/?action=wgs84&dir=wgs84)による長半径6,378,137m・扁平率1/298.257223563と、[NGSが公開するVincentyの測地計算法論文](https://www.ngs.noaa.gov/PUBS_LIB/inverse.pdf)のdirect法を参照しています。
+
+独立検証には[GeographicLib Python 2.1](https://geographiclib.sourceforge.io/html/python/)（[MIT/X11ライセンス原文](https://github.com/geographiclib/geographiclib-python/blob/v2.1/LICENSE)）を開発時に使用し、生成した参照値と検証条件を`tests/fixtures/geodesy-reference.json`へ保持します。GeographicLibのライブラリ本体は本番へ同梱せず、ブラウザで読み込みません。視認用天体アイコンはHTML/CSSで描き、外部の画像素材は追加していません。Leafletの距離スケールは同梱Leafletの機能であり、WGS84測地精度を検証する参照値には使用しません。
+
 ## 後続Phaseのライブラリ・サービス
 
-Astronomy Engine 2.1.19（MIT）、JPL Horizons由来の探査機データ、地理院タイルは採用計画ですが、Phase 1では導入していません。使用するPhaseで必要なライセンス文・取得条件・出典を整備します。
+Astronomy Engine 2.1.19（MIT）、JPL Horizons由来の探査機データ、地理院タイルは採用計画ですが、Phase 2までの実装では導入していません。使用するPhaseで必要なライセンス文・取得条件・出典を整備します。
