@@ -1,7 +1,8 @@
-import { calculateMeanModel, formatDistance, formatDimension, formatDuration, parseBearing, parseOrigin, parseSunDiameter } from './scaler.js';
+import { calculateMeanModel, calculateActualModel, formatDistance, formatDimension, formatDuration, parseBearing, parseOrigin, parseSunDiameter } from './scaler.js';
 import { loadBodyData } from './data.js';
 import { message } from './messages.js';
 import { createMapController, normalizeLongitude } from './map.js';
+import { ASTRONOMY_ENGINE_VERSION, calculateHeliocentricPositions, parseLocalDateTime, toLocalDateTime, describeTimeZone, validateUtcDate } from './astronomy.js';
 
 export const INITIAL_ORIGIN = Object.freeze({ lat: 43.0618, lng: 141.3545 });
 
@@ -10,12 +11,16 @@ export async function createApp({
   loadData = loadBodyData,
   mapFactory = createMapController,
   geolocation = globalThis.navigator?.geolocation,
+  now = () => new Date(),
+  calculatePositions = calculateHeliocentricPositions,
 } = {}) {
   const element = (id) => root.querySelector(`#${id}`);
   const doc = root.ownerDocument;
   const events = new AbortController();
   const state = { origin: { ...INITIAL_ORIGIN }, sunDiameterM: 1, models: [], data: null,
-    displayMode: 'rings', bearingDeg: 0, visibleBodies: new Set(), selectedBodyId: 'earth' };
+    displayMode: 'rings', bearingDeg: 0, visibleBodies: new Set(), selectedBodyId: 'earth',
+    distanceMode: 'mean', dateUtc: new Date(Math.floor(now().getTime() / 1000) * 1000).toISOString() };
+  let positionCache = null;
   let map = null;
   let mapAvailable = true;
   let renderFailed = false;
@@ -56,6 +61,64 @@ export async function createApp({
     root.querySelectorAll('[data-diameter]').forEach((button) => {
       button.setAttribute('aria-pressed', String(Math.abs(Number(button.dataset.diameter) - state.sunDiameterM) < 1e-12));
     });
+  }
+
+  function calculateModels({ diameter = state.sunDiameterM, mode = state.distanceMode, dateUtc = state.dateUtc } = {}) {
+    if (mode === 'mean') return calculateMeanModel(state.data, diameter);
+    if (positionCache?.dateUtc !== dateUtc) {
+      // 同じ日時の縮尺・表示変更では軌道計算を繰り返さない。
+      const positions = calculatePositions(dateUtc);
+      const models = calculateActualModel(state.data, diameter, positions, dateUtc);
+      // 不完全な座標をキャッシュし、同じ日時の再試行を妨げない。
+      positionCache = { dateUtc, positions };
+      return models;
+    }
+    return calculateActualModel(state.data, diameter, positionCache.positions, dateUtc);
+  }
+
+  function astronomyError(error) {
+    console.error('[Solar System Scaler] astronomy calculation failed', error, error.stack);
+    const statusElement = element('astronomy-status');
+    statusElement.textContent = message(error.message === 'astronomyUnavailable' ? 'astronomyUnavailable' : 'astronomyCalculation');
+    statusElement.hidden = false;
+  }
+
+  function syncDateInputs() {
+    const date = new Date(state.dateUtc);
+    const local = toLocalDateTime(date);
+    element('observation-date').value = local.date;
+    element('observation-time').value = local.time;
+    element('timezone-label').textContent = describeTimeZone(date);
+    element('datetime-summary').textContent = `${local.date} ${local.time}（${describeTimeZone(date)}）`;
+  }
+
+  function renderModelContext() {
+    const actual = state.distanceMode === 'actual';
+    const context = `${message(state.distanceMode)} · ${actual ? state.dateUtc : '軌道長半径'}`;
+    element('distance-mode').value = state.distanceMode;
+    element('distance-model-note').textContent = message(actual ? 'actualModelNote' : 'meanModelNote');
+    element('model-context').textContent = context;
+    element('body-table-caption').textContent = `${context}。太陽からの模型距離一覧。`;
+    element('map-mode-label').textContent = `太陽起点 · ${message(state.displayMode)} · ${actual ? '実距離' : '平均距離'}`;
+  }
+
+  function setDate(date) {
+    let dateUtc;
+    try { dateUtc = validateUtcDate(date).toISOString(); }
+    catch (error) { fieldError('datetime-error', ['observation-date', 'observation-time'], error.message); return; }
+    let models;
+    try { models = calculateModels({ dateUtc }); }
+    catch (error) { astronomyError(error); return; }
+    state.dateUtc = dateUtc;
+    fieldError('datetime-error', ['observation-date', 'observation-time']);
+    element('astronomy-status').hidden = true;
+    syncDateInputs();
+    render({ models });
+  }
+
+  function applyDateInputs() {
+    try { setDate(parseLocalDateTime(element('observation-date').value, element('observation-time').value)); }
+    catch (error) { fieldError('datetime-error', ['observation-date', 'observation-time'], error.message); }
   }
 
   function renderList() {
@@ -150,7 +213,8 @@ export async function createApp({
   function renderDetails() {
     const body = state.models.find((model) => model.id === state.selectedBodyId);
     if (!body) return;
-    element('details-heading').textContent = `${body.name.ja}の詳細 · 平均距離モデル`;
+    const actual = state.distanceMode === 'actual';
+    element('details-heading').textContent = `${body.name.ja}の詳細 · ${message(state.distanceMode)}`;
     const grid = doc.createElement('dl');
     grid.className = 'body-details-grid';
     const number = (value, digits = 4) => new Intl.NumberFormat('ja-JP', { maximumFractionDigits: digits }).format(value);
@@ -161,8 +225,14 @@ export async function createApp({
       ['semiMajorAxisAu', '採用した軌道長半径', body.semiMajorAxisAu == null ? '該当なし（起点）' : `${number(body.semiMajorAxisAu, 8)} AU`, body.semiMajorAxisAu ?? ''],
       ['modelDiameterM', '模型直径', formatDimension(body.modelDiameterM), body.modelDiameterM],
       ['modelDistanceM', '太陽からの模型距離', formatDistance(body.modelDistanceM), body.modelDistanceM],
-      ['meanDistanceKm', '採用距離の実寸値', `${number(body.meanDistanceKm, 3)} km`, body.meanDistanceKm],
-      ['lightTravelTimeS', '光到達時間（採用距離・片道）', formatDuration(body.lightTravelTimeS), body.lightTravelTimeS],
+      ...(actual ? [
+        ['geometricDistanceKm', '指定日時の三次元幾何学距離', `${number(body.geometricDistanceKm, 3)} km`, body.geometricDistanceKm],
+        ['geometricDistanceAu', '三次元距離（AU）', `${number(body.geometricDistanceAu, 8)} AU`, body.geometricDistanceAu],
+        ['dateUtc', '計算対象日時（UTC）', body.dateUtc, body.dateUtc],
+        ['frame', '座標系・中心', 'J2000平均黄道座標 · 太陽中心 · AU', body.frame],
+        ...['x', 'y', 'z'].map(axis => [`vector${axis.toUpperCase()}Au`, `${axis} 座標（AU）`, `${number(body.vectorAu[axis], 8)} AU`, body.vectorAu[axis]]),
+      ] : [['meanDistanceKm', '採用距離の実寸値', `${number(body.meanDistanceKm, 3)} km`, body.meanDistanceKm]]),
+      ['lightTravelTimeS', `光到達時間（${actual ? '幾何学距離' : '採用距離'}・片道）`, formatDuration(body.lightTravelTimeS), body.lightTravelTimeS],
     ];
     for (const [key, label, text, value] of fields) {
       const group = doc.createElement('div');
@@ -174,7 +244,7 @@ export async function createApp({
       group.append(term, description); grid.append(group);
     }
     const note = doc.createElement('p'); note.className = 'body-detail-note';
-    note.textContent = `軌道長半径による固定モデルです。指定日時の実距離ではありません。アイコンの大きさは視認用で、模型直径とは異なります。${body.semiMajorAxisEpoch ? ` 基準: ${body.semiMajorAxisEpoch}。` : ''} ${body.notes ?? ''}`;
+    note.textContent = `${actual ? '指定日時の幾何学的位置を計算しています。光行時間・光行差の補正なし。日時はUTC≒UT1とΔT推定による近似です。光到達時間は距離/cの教育用換算です。' : '軌道長半径による固定モデルです。指定日時の実距離ではありません。'} アイコンの大きさは視認用で、模型直径とは異なります。${body.semiMajorAxisEpoch ? ` 平均モデルの基準: ${body.semiMajorAxisEpoch}。` : ''} ${body.notes ?? ''}`;
     const sources = doc.createElement('p'); sources.className = 'detail-sources';
     sources.append(doc.createTextNode('出典: '));
     for (const id of new Set([body.diameterSourceId, body.semiMajorAxisSourceId].filter(Boolean))) {
@@ -183,10 +253,16 @@ export async function createApp({
       const link = doc.createElement('a'); link.href = source.url; link.textContent = source.title ?? source.id;
       sources.append(link);
     }
+    if (actual) {
+      const link = doc.createElement('a');
+      link.href = 'https://github.com/cosinekitty/astronomy/tree/v2.1.19/source/js';
+      link.textContent = `指定日時の座標: Astronomy Engine ${ASTRONOMY_ENGINE_VERSION}`;
+      sources.append(link);
+    }
     element('body-details').replaceChildren(grid, note, sources);
   }
 
-  function renderInformation() { renderList(); renderLegend(); renderDetails(); }
+  function renderInformation() { renderModelContext(); renderList(); renderLegend(); renderDetails(); }
 
   function selectBody(id) {
     if (!state.models.some((body) => body.id === id)) return;
@@ -195,8 +271,9 @@ export async function createApp({
     render();
   }
 
-  function render({ recenter = false } = {}) {
-    state.models = calculateMeanModel(state.data, state.sunDiameterM);
+  function render({ recenter = false, models = null } = {}) {
+    try { state.models = models ?? calculateModels(); }
+    catch (error) { astronomyError(error); return; }
     visibility = new Map(state.models.map((body) => [body.id, { visible: false, reason: state.visibleBodies.has(body.id) ? 'map_unavailable' : 'user_hidden' }]));
     // 地図の成否より先に計算値を表示し、地図例外が一覧更新を妨げないようにする。
     renderInformation();
@@ -220,14 +297,18 @@ export async function createApp({
 
   function setScale(value, { sync = true, unit = 'm' } = {}) {
     try {
-      state.sunDiameterM = parseSunDiameter(value, unit);
+      const diameter = parseSunDiameter(value, unit);
+      let models;
+      try { models = calculateModels({ diameter }); }
+      catch (error) { astronomyError(error); return false; }
+      state.sunDiameterM = diameter;
       fieldError('scale-error', ['sun-diameter']);
       if (sync) syncScaleInputs();
       else {
         element('scale-slider').value = Math.log10(state.sunDiameterM);
         element('scale-slider').setAttribute('aria-valuetext', `${state.sunDiameterM}メートル`);
       }
-      render();
+      render({ models });
       return true;
     } catch (error) {
       fieldError('scale-error', ['sun-diameter'], error.message);
@@ -267,6 +348,23 @@ export async function createApp({
   }
 
   const on = (id, type, callback) => element(id).addEventListener(type, callback, { signal: events.signal });
+  on('distance-mode', 'change', () => {
+    const mode = element('distance-mode').value;
+    if (!['mean', 'actual'].includes(mode)) return;
+    try {
+      const models = calculateModels({ mode });
+      state.distanceMode = mode;
+      element('astronomy-status').hidden = true;
+      render({ models });
+    } catch (error) {
+      element('distance-mode').value = state.distanceMode;
+      astronomyError(error);
+    }
+  });
+  on('datetime-form', 'submit', (event) => { event.preventDefault(); applyDateInputs(); });
+  on('observation-date', 'change', applyDateInputs);
+  on('observation-time', 'change', applyDateInputs);
+  on('use-current-time', 'click', () => setDate(new Date(Math.floor(now().getTime() / 1000) * 1000)));
   on('display-mode', 'change', () => {
     const mode = element('display-mode').value;
     if (!['rings', 'line'].includes(mode)) return;
@@ -358,6 +456,8 @@ export async function createApp({
     root.querySelectorAll('input, select, button').forEach((control) => { control.disabled = false; });
     element('data-status').textContent = '';
     element('data-version').textContent = `天体データ: ${state.data.dataVersion}`;
+    element('astronomy-version').textContent = `天文計算: Astronomy Engine ${ASTRONOMY_ENGINE_VERSION} · J2000平均黄道座標（AU）`;
+    element('date-range').textContent = message('dateRange');
     const sources = state.data.sources.map((source) => {
       const item = doc.createElement('li');
       const link = doc.createElement('a');
@@ -402,6 +502,7 @@ export async function createApp({
       element('fit-visible').disabled = true;
     }
     syncScaleInputs();
+    syncDateInputs();
     render({ recenter: true });
   } catch (error) {
     element('data-status').textContent = message(error.message === 'dataInvalid' ? 'dataInvalid' : 'dataLoad');
@@ -411,6 +512,7 @@ export async function createApp({
   return {
     getState: () => ({ origin: { ...state.origin }, sunDiameterM: state.sunDiameterM,
       displayMode: state.displayMode, bearingDeg: state.bearingDeg,
+      distanceMode: state.distanceMode, dateUtc: state.dateUtc,
       visibleBodies: [...state.visibleBodies], selectedBodyId: state.selectedBodyId,
       models: state.models.map((body) => ({ ...body })) }),
     destroy: () => { destroyed = true; geoRequestId += 1; events.abort(); map?.destroy(); },

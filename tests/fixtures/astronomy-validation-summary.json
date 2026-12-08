@@ -1,0 +1,115 @@
+{
+  "libraryVersion": "2.1.19",
+  "librarySha256": "a2cfab19cab1a15843e4c8cc7410b6cbaafd0907122a8698c25d63d00c2774e4",
+  "referenceVersion": "horizons-2026-12-07-1",
+  "testedAt": "2026-12-07",
+  "environment": "actual Astronomy Engine browser distribution evaluated in Node vm; browser integration tested separately",
+  "timeComparison": "End-to-end: same civil labels as UTC (UT1 before 1962); Astronomy Engine default TT approximation versus Horizons UT conversion",
+  "caseCount": 2169,
+  "failures": 0,
+  "tolerance": {
+    "relativeDistance": 0.001,
+    "relativeVector": 0.001,
+    "directionDeg": 0.016666666666666666
+  },
+  "maximumTimeDifference": {
+    "seconds": 135.82385799623944,
+    "utc": "2100-12-31T23:59:59Z"
+  },
+  "bodyStatistics": {
+    "mercury": {
+      "count": 241,
+      "maxRelativeDistance": 0.00009310233877282223,
+      "maxRelativeVector": 0.00018348968694234953,
+      "maxVectorKm": 8475.466278493386,
+      "maxDirectionDeg": 0.010506731863229594,
+      "distanceWorstDate": "2095-01-01T00:00:00Z",
+      "vectorWorstDate": "2069-01-01T00:00:00Z"
+    },
+    "venus": {
+      "count": 241,
+      "maxRelativeDistance": 0.000011972530146770716,
+      "maxRelativeVector": 0.00006734373081306364,
+      "maxVectorKm": 7238.536112969044,
+      "maxDirectionDeg": 0.0038583121066966164,
+      "distanceWorstDate": "2026-09-15T12:00:00Z",
+      "vectorWorstDate": "2100-03-15T12:00:00Z"
+    },
+    "earth": {
+      "count": 241,
+      "maxRelativeDistance": 0.00001403843086680612,
+      "maxRelativeVector": 0.00003539430750337321,
+      "maxVectorKm": 5207.121688189612,
+      "maxDirectionDeg": 0.002019709324037442,
+      "distanceWorstDate": "2000-01-01T00:00:00Z",
+      "vectorWorstDate": "2098-01-01T00:00:00Z"
+    },
+    "mars": {
+      "count": 241,
+      "maxRelativeDistance": 0.00002867564961483158,
+      "maxRelativeVector": 0.000032406255849532635,
+      "maxVectorKm": 7568.711587138414,
+      "maxDirectionDeg": 0.0015862052374550982,
+      "distanceWorstDate": "2067-01-01T00:00:00Z",
+      "vectorWorstDate": "2081-01-01T00:00:00Z"
+    },
+    "jupiter": {
+      "count": 241,
+      "maxRelativeDistance": 0.0000593424167216996,
+      "maxRelativeVector": 0.0000729857800846427,
+      "maxVectorKm": 54961.124283287834,
+      "maxDirectionDeg": 0.003052703985109099,
+      "distanceWorstDate": "2069-01-01T00:00:00Z",
+      "vectorWorstDate": "2069-01-01T00:00:00Z"
+    },
+    "saturn": {
+      "count": 241,
+      "maxRelativeDistance": 0.00006281569063512812,
+      "maxRelativeVector": 0.00010557494976535647,
+      "maxVectorKm": 158118.726993178,
+      "maxDirectionDeg": 0.005641807537665225,
+      "distanceWorstDate": "2071-01-01T00:00:00Z",
+      "vectorWorstDate": "1928-01-01T00:00:00Z"
+    },
+    "uranus": {
+      "count": 241,
+      "maxRelativeDistance": 0.00004428773148677386,
+      "maxRelativeVector": 0.00009064662105989378,
+      "maxVectorKm": 255296.85325182087,
+      "maxDirectionDeg": 0.0051858564129367455,
+      "distanceWorstDate": "1918-01-01T00:00:00Z",
+      "vectorWorstDate": "2036-01-01T00:00:00Z"
+    },
+    "neptune": {
+      "count": 241,
+      "maxRelativeDistance": 0.000043428988150407384,
+      "maxRelativeVector": 0.00009800968659530497,
+      "maxVectorKm": 439405.0646768586,
+      "maxDirectionDeg": 0.005474351033534535,
+      "distanceWorstDate": "2095-01-01T00:00:00Z",
+      "vectorWorstDate": "2015-01-01T00:00:00Z"
+    },
+    "pluto": {
+      "count": 241,
+      "maxRelativeDistance": 0.00003440894689648147,
+      "maxRelativeVector": 0.00004284775898342146,
+      "maxVectorKm": 313980.21050149587,
+      "maxDirectionDeg": 0.002190898092408004,
+      "distanceWorstDate": "2048-01-01T00:00:00Z",
+      "vectorWorstDate": "2100-12-15T12:00:00Z"
+    }
+  },
+  "frameChecks": [
+    {
+      "bodyId": "earth",
+      "ttJulianDay": 2451545,
+      "vectorDifferenceKm": 2186.2271953540844,
+      "relativeDistance": 0.000014037703444480784
+    }
+  ],
+  "limitations": [
+    "Sampled dates do not prove a continuous worst-case bound.",
+    "Horizons future UTC conversion freezes the last known leap second; future physical UTC is not known.",
+    "Geocentric 100km and Moon/probe interpolation requirements belong to Phase 3-B/C and are not established by heliocentric tests."
+  ]
+}

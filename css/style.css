@@ -83,6 +83,15 @@ label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
 #map.is-picking { cursor: crosshair; }
 .display-controls { margin-top: 17px; padding-top: 12px; border-top: 1px solid var(--line); }
 .display-controls select { width: 100%; padding: 8px; }
+.display-controls > label:not(:first-child) { margin-top: 12px; }
+.date-settings { font-size: 11px; margin: 10px 0 14px; }
+.date-settings summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+#datetime-summary { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+.datetime-fields { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 8px; margin-top: 10px; }
+.datetime-fields input { width: 100%; min-width: 0; padding: 5px 3px; font-size: 11px; }
+.datetime-actions { display: flex; gap: 8px; margin-top: 8px; }
+.datetime-actions button { flex: 1; font-size: 11px; padding: 5px; min-height: 32px; }
+#model-context { overflow-wrap: anywhere; }
 #bearing-controls { margin-top: 12px; }
 #line-bearing { width: 100%; padding: 7px 10px; }
 #bearing-slider { width: 100%; accent-color: var(--blue); margin-top: 10px; }

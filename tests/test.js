@@ -399,7 +399,8 @@ try {
     for (const origin of [null, {}, { lat: 91, lng: 0 }, { lat: 0, lng: 181 }, { lat: NaN, lng: 0 }]) rejects(() => destinationPoint(origin, 1, 0));
     for (const distance of [-1, Infinity, NaN, '1']) rejects(() => destinationPoint({ lat: 0, lng: 0 }, distance, 0));
     for (const bearing of [Infinity, NaN, '0']) rejects(() => destinationPoint({ lat: 0, lng: 0 }, 1, bearing));
-    assert(normalizeBearing(360) === 0 && normalizeBearing(-90) === 270);
+    assert(normalizeBearing(360) === 0 && normalizeBearing(270) === 270);
+    rejects(() => normalizeBearing(-90));
   });
   await test('方位入力の0・360・任意方位・範囲外', () => {
     assert(parseBearing('0') === 0 && parseBearing('360') === 360 && parseBearing('37.5') === 37.5);

@@ -33,6 +33,16 @@
 
 独立検証には[GeographicLib Python 2.1](https://geographiclib.sourceforge.io/html/python/)（[MIT/X11ライセンス原文](https://github.com/geographiclib/geographiclib-python/blob/v2.1/LICENSE)）を開発時に使用し、生成した参照値と検証条件を`tests/fixtures/geodesy-reference.json`へ保持します。GeographicLibのライブラリ本体は本番へ同梱せず、ブラウザで読み込みません。視認用天体アイコンはHTML/CSSで描き、外部の画像素材は追加していません。Leafletの距離スケールは同梱Leafletの機能であり、WGS84測地精度を検証する参照値には使用しません。
 
-## 後続Phaseのライブラリ・サービス
+## Astronomy Engine 2.1.19
 
-Astronomy Engine 2.1.19（MIT）、JPL Horizons由来の探査機データ、地理院タイルは採用計画ですが、Phase 2までの実装では導入していません。使用するPhaseで必要なライセンス文・取得条件・出典を整備します。
+- [公式v2.1.19](https://github.com/cosinekitty/astronomy/tree/v2.1.19)、[JavaScript API](https://github.com/cosinekitty/astronomy/tree/v2.1.19/source/js)。
+- 著作権: Copyright (c) 2019-2023 Don Cross（正確な表記・条件は同梱原文を参照）。
+- ライセンス: MIT。公式配布物`astronomy.browser.js`と[MITライセンス原文](lib/astronomy-engine-2.1.19/LICENSE)を`lib/astronomy-engine-2.1.19/`へ同梱します。独自コードのライセンスとは別に適用されます。
+- Phase 3-Aで太陽・8惑星・冥王星の幾何学ベクトルを計算します。アプリ実行時はローカル配布物だけを読み込み、CDN・API・本番ビルドへ依存しません。
+- 時刻系・座標系・対応期間・独立検証は[基本設計書](docs/basic-design.md)と[開発計画書](docs/development-plan.md)に記録します。元の軌道データや本アプリの研究・運用精度を保証するものではありません。
+
+## JPL Horizonsの独立参照データと後続の探査機データ
+
+Phase 3-Aの精度検証用に[JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html)から独立した幾何学ベクトルを開発時に取得し、対象本体199～999、太陽中心500@10、ECLIPTIC/J2000・ICRF、AU-D、無補正（NONE）、時刻系UTの条件・取得日時を`tests/fixtures/astronomy-reference.json`へ保持します。原応答は`tests/fixtures/horizons/`、再取得手順は`scripts/fetch-astronomy-reference.py`です。[公式マニュアル](https://ssd.jpl.nasa.gov/horizons/manual.html)と[API利用方針](https://ssd-api.jpl.nasa.gov/doc/)に従い、ブラウザからのAPI呼び出し・並列大量取得を行いません。出典表示はNASA/JPLによる本アプリの認証・推奨を意味しません。
+
+探査機の配布用軌道JSONと補間・表示はPhase 3-C、地理院タイルはPhase 4で導入します。今回の提供期間調査は探査機表示機能の実装完了とは扱いません。使用する段階で必要な取得条件・出典・利用条件を整備します。

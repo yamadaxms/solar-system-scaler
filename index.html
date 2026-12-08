@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="./lib/leaflet-1.9.4/leaflet.css">
   <link rel="stylesheet" href="./css/style.css">
   <script defer src="./lib/leaflet-1.9.4/leaflet.js"></script>
+  <script defer src="./lib/astronomy-engine-2.1.19/astronomy.browser.js"></script>
   <script type="module" src="./js/app.js"></script>
 </head>
 <body>
@@ -16,7 +17,7 @@
   <div data-solar-app>
     <header class="site-header">
       <div class="brand"><span class="brand-symbol" aria-hidden="true">☉</span><div><h1>Solar System Scaler</h1><p>太陽系を、いつもの街のスケールで。</p></div></div>
-      <span class="phase-label">Phase 2 · 平均距離モデル</span>
+      <span class="phase-label">Phase 3-A · 距離と日時</span>
     </header>
     <main class="workspace">
       <aside class="sidebar" aria-label="設定と天体一覧">
@@ -34,6 +35,19 @@
           <div class="range-labels" aria-hidden="true"><span>1cm</span><span>1m</span><span>100m</span></div>
           <div class="presets" aria-label="縮尺のプリセット"><button type="button" data-diameter="0.1" disabled>10cm</button><button type="button" data-diameter="1" disabled>1m</button><button type="button" data-diameter="10" disabled>10m</button></div>
           <div class="display-controls">
+            <label for="distance-mode">距離モデル</label>
+            <select id="distance-mode" disabled><option value="mean">平均距離モデル</option><option value="actual">指定日時の実距離モデル</option></select>
+            <p id="distance-model-note" class="field-help">平均距離は軌道長半径による固定値です。日時を変えても距離は変わりません。</p>
+            <details id="date-settings" class="date-settings"><summary>計算する日時 <span id="datetime-summary"></span></summary>
+              <form id="datetime-form" novalidate>
+                <div class="datetime-fields"><div><label for="observation-date">日付（ローカル）</label><input id="observation-date" type="date" aria-describedby="date-range datetime-error" disabled></div><div><label for="observation-time">時刻（ローカル）</label><input id="observation-time" type="time" step="1" aria-describedby="timezone-label datetime-error" disabled></div></div>
+                <p id="timezone-label" class="field-help"></p>
+                <div class="datetime-actions"><button id="apply-datetime" type="submit" disabled>日時を適用</button><button id="use-current-time" type="button" disabled>現在日時に設定</button></div>
+                <p id="date-range" class="field-help"></p>
+                <p id="datetime-error" class="field-error" role="alert" hidden></p>
+              </form>
+            </details>
+            <p id="astronomy-status" class="field-error" role="status" hidden></p>
             <label for="display-mode">配置のしかた</label>
             <select id="display-mode" disabled><option value="rings">同心円</option><option value="line">直線配置</option></select>
             <div id="bearing-controls" hidden>
@@ -60,11 +74,12 @@
         </section>
         <section class="body-section" aria-labelledby="bodies-heading">
           <div class="list-heading"><h2 id="bodies-heading">太陽からの模型距離</h2><span id="visible-count">10 / 10天体</span></div>
+          <p id="model-context" class="field-help" aria-live="polite">平均距離モデル · 軌道長半径</p>
           <div class="selection-actions"><button type="button" id="select-all" disabled>全選択</button><button type="button" id="clear-all" disabled>全解除</button></div>
           <p class="field-help">チェックで表示切替、天体名で詳細を選択。</p>
-          <table class="body-table"><caption class="sr-only">平均距離モデルの天体一覧。縮尺変更で距離が更新されます。</caption><thead><tr><th scope="col">天体</th><th scope="col">模型距離</th><th scope="col">地図</th></tr></thead><tbody id="body-list"></tbody></table>
+          <table class="body-table"><caption class="sr-only" id="body-table-caption">選択した距離モデルの天体一覧。縮尺変更で距離が更新されます。</caption><thead><tr><th scope="col">天体</th><th scope="col">模型距離</th><th scope="col">地図</th></tr></thead><tbody id="body-list"></tbody></table>
           <p id="data-status" role="status">データを読み込んでいます…</p>
-          <details class="sources"><summary>データの出典・バージョン</summary><p id="data-version"></p><p>直径は体積平均半径の2倍。距離はJ2000の軌道長半径による固定モデルで、現在位置ではありません。地球の代表値は地球・月系重心に基づきます。</p><ul id="data-sources"></ul><p><a href="./THIRD-PARTY-NOTICES.md">外部データ・ライブラリの利用条件</a></p></details>
+          <details class="sources"><summary>データの出典・バージョン</summary><p id="data-version"></p><p id="astronomy-version"></p><p>直径は体積平均半径の2倍。平均距離はJ2000の軌道長半径による固定モデルで、地球の代表値は地球・月系重心に基づきます。実距離は指定日時の天体本体と太陽の三次元幾何学距離です。</p><ul id="data-sources"></ul><p><a href="https://github.com/cosinekitty/astronomy/tree/v2.1.19/source/js">Astronomy Engine 2.1.19 公式仕様</a></p><p><a href="./THIRD-PARTY-NOTICES.md">外部データ・ライブラリの利用条件</a></p></details>
         </section>
       </aside>
       <section class="map-section" aria-label="太陽系の模型を重ねた地図">
@@ -74,7 +89,7 @@
         <ul id="legend" class="body-legend" aria-label="表示中の天体の凡例"></ul>
         <details id="body-detail-panel" class="body-detail-panel" open><summary id="details-heading">天体の詳細</summary><div id="body-details" aria-live="polite"></div></details>
         <div class="map-note"><span class="sun-key" aria-hidden="true"></span><p>アイコンは視認用のサイズです。実際の模型直径は詳細欄で確認できます。<br>同心円は球面近似、直線配置の位置はWGS84楕円体で計算します。地図の距離スケールは概略です。</p></div>
-        <p class="map-limit-note">安全に描けない対象は地図のみ非表示にし、計算・一覧・詳細を維持します。同心円モードのアイコンは北側の目安位置です。月・探査機・日時指定はPhase 3で追加予定です。</p>
+        <p class="map-limit-note">安全に描けない対象は地図のみ非表示にし、計算・一覧・詳細を維持します。同心円は選択モデルの距離を表し、軌道そのものではありません。アイコンは同心円では北側の目安位置、直線では指定方位への配置で、空の方位ではありません。実配置・地球起点はPhase 3-B、月・探査機はPhase 3-Cで追加予定です。</p>
       </section>
     </main>
     <footer class="site-footer"><span>宇宙の広さを、歩ける距離から。</span><span>教育用の近似モデル · 測量・研究用途の精度は保証しません</span></footer>

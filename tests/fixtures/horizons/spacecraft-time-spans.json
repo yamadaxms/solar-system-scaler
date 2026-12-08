@@ -1,0 +1,66 @@
+{
+  "retrievedAt": "2026-12-07",
+  "source": "https://ssd.jpl.nasa.gov/api/horizons_support.api?time-span=1&list=spacecraft",
+  "signature": {
+    "version": "1.0",
+    "source": "NASA/JPL Horizons-Support API"
+  },
+  "timeScale": "TDB",
+  "bodies": [
+    {
+      "name": "New Horizons (spacecraft) (2006-001A)",
+      "kind": "MB",
+      "id": "-98",
+      "cd_min": "2006-01-19 19:51:18.330",
+      "rot": false,
+      "spk_file": "/home/horizons/data/mb_spk_files/spacecraft/NH_merged.bsp",
+      "jd_max": 2469807.5,
+      "cd_max": "2050-01-01 00:00:00.000",
+      "jd_min": 2453755.32729549
+    },
+    {
+      "rot": false,
+      "spk_file": "/home/horizons/data/mb_spk_files/spacecraft/pioneer_10_merged.bsp",
+      "jd_max": 2469807.50694444,
+      "cd_max": "2050-01-01 00:10:00.000",
+      "jd_min": 2441379.58659937,
+      "name": "Pioneer 10 (spacecraft) (1972-012A)",
+      "kind": "MB",
+      "id": "-23",
+      "cd_min": "1972-03-03 02:04:42.185"
+    },
+    {
+      "cd_min": "1973-04-06 02:25:44.186",
+      "name": "Pioneer 11 (spacecraft) (1973-019A)",
+      "kind": "MB",
+      "id": "-24",
+      "jd_max": 2469807.50694444,
+      "cd_max": "2050-01-01 00:10:00.000",
+      "jd_min": 2441778.60120585,
+      "rot": false,
+      "spk_file": "/home/horizons/data/mb_spk_files/spacecraft/pioneer_11_merged.bsp"
+    },
+    {
+      "cd_min": "1977-09-05 13:59:24.383",
+      "id": "-31",
+      "kind": "MB",
+      "name": "Voyager 1 (spacecraft) (1977-084A)",
+      "jd_min": 2443392.0829211,
+      "cd_max": "2100-01-01 00:00:00.000",
+      "jd_max": 2488069.5,
+      "rot": false,
+      "spk_file": "/home/horizons/data/mb_spk_files/spacecraft/Voyager_1_ST+refit2022_merged.bsp"
+    },
+    {
+      "spk_file": "/home/horizons/data/mb_spk_files/spacecraft/Voyager_2_ST+refit2022_merged.bsp",
+      "rot": false,
+      "jd_max": 2488069.5,
+      "cd_max": "2100-01-01 00:00:00.000",
+      "jd_min": 2443376.14759471,
+      "name": "Voyager 2 (spacecraft) (1977-076A)",
+      "kind": "MB",
+      "id": "-32",
+      "cd_min": "1977-08-20 15:32:32.183"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export function parseBearing(value) {
   return bearing;
 }
 
-// 天文定数は配布データだけから受け取る。日時の位置計算はPhase 3で追加する。
+// 天文定数は配布データだけから受け取る。座標計算はastronomy.jsへ分離する。
 export function calculateMeanModel(data, sunDiameterM) {
   parseSunDiameter(sunDiameterM);
   const { auKm, sunDiameterKm, speedOfLightKmS } = data.constants;
@@ -45,9 +45,29 @@ export function calculateMeanModel(data, sunDiameterM) {
     return {
       ...body,
       meanDistanceKm,
+      distanceKm: meanDistanceKm,
+      distanceMode: 'mean',
       modelDistanceM: meanDistanceKm / sunDiameterKm * sunDiameterM,
       modelDiameterM: body.diameterKm / sunDiameterKm * sunDiameterM,
       lightTravelTimeS: meanDistanceKm / speedOfLightKmS,
+    };
+  });
+}
+
+// 地図・時刻系に依存せず、確定したAU座標を同じ縮尺に換算する。
+export function calculateActualModel(data, sunDiameterM, positions, dateUtc) {
+  return calculateMeanModel(data, sunDiameterM).map((body) => {
+    const position = positions.get(body.id);
+    if (!position || ![position.x, position.y, position.z, position.distanceAu].every(Number.isFinite)
+      || position.distanceAu < 0) throw new Error('astronomyCalculation');
+    const geometricDistanceKm = position.distanceAu * data.constants.auKm;
+    return { ...body,
+      distanceMode: 'actual', dateUtc, frame: position.frame,
+      vectorAu: { x: position.x, y: position.y, z: position.z },
+      geometricDistanceAu: position.distanceAu, geometricDistanceKm,
+      distanceKm: geometricDistanceKm,
+      modelDistanceM: geometricDistanceKm / data.constants.sunDiameterKm * sunDiameterM,
+      lightTravelTimeS: geometricDistanceKm / data.constants.speedOfLightKmS,
     };
   });
 }

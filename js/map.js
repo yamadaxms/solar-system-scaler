@@ -204,6 +204,13 @@ export function createMapController({
     const markerElement = marker.getElement();
     markerElement.dataset.bodyId = body.id;
     markerElement.setAttribute('aria-pressed', String(selected));
+    // Leafletのkeyboardはフォーカスを可能にするが、popupなしの選択は自前で結ぶ。
+    markerElement.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopPropagation();
+      onBodySelect(body.id);
+    });
     return markerElement;
   }
 

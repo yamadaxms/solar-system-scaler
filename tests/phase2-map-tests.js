@@ -117,7 +117,7 @@ export async function runPhase2MapTests({ test, assert, near, data, template, cr
     for (const bearing of [0, 90, 180, 270, 37.5, 360]) {
       ui.bearing(bearing);
       const point = ui.marker('pluto').getLatLng();
-      assert(ui.state().bearingDeg === (bearing === 360 ? 0 : bearing));
+      assert(ui.state().bearingDeg === bearing, '入力値を保持し、計算時だけ360度を0度とする');
       near(model(ui, 'pluto').modelDistanceM, distance);
       if (bearing === 0) { assert(point.lat > origin.lat); north = point; }
       if (bearing === 90) assert(point.lng > origin.lng);
@@ -130,9 +130,10 @@ export async function runPhase2MapTests({ test, assert, near, data, template, cr
 
   await test('Phase 2 実Leaflet: 方位スライダーと数値入力の同期', () => withFixture(ui => {
     ui.mode('line');
-    ui.find('bearing-slider').value = '123.5'; dispatch(ui.find('bearing-slider'), 'input');
-    near(ui.state().bearingDeg, 123.5);
-    near(Number(ui.find('line-bearing').value), 123.5);
+    ui.find('bearing-slider').value = '123'; dispatch(ui.find('bearing-slider'), 'input');
+    near(ui.state().bearingDeg, 123);
+    near(Number(ui.find('line-bearing').value), 123);
+    ui.bearing(123.5); near(ui.state().bearingDeg, 123.5);
     ui.bearing(270);
     near(Number(ui.find('bearing-slider').value), 270);
     assert(ui.marker('earth').getLatLng().lng < ui.state().origin.lng);
@@ -265,7 +266,7 @@ export async function runPhase2MapTests({ test, assert, near, data, template, cr
     ui.scale(2);
     const current = ui.marker('mercury').getElement();
     assert(current !== previous && document.activeElement === current);
-    current.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', keyCode: 13, charCode: 13, bubbles: true }));
+    current.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
     assertSelected(ui, 'mercury');
     assert(document.activeElement?.dataset.bodyId === 'mercury');
   }));
