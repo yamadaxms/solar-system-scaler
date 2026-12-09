@@ -148,21 +148,25 @@ export function createMapController({
   }
 
   function bodyGeometry(origin, body, displayMode, bearingDeg) {
+    const drawingDistanceM = displayMode === 'actual'
+      ? body.mapDistanceM ?? body.modelDistanceM : body.modelDistanceM;
+    const drawingBearingDeg = displayMode === 'actual'
+      ? body.mapBearingDeg ?? 0 : displayMode === 'line' ? bearingDeg : 0;
     let assessment;
-    if (displayMode === 'line') {
+    if (displayMode === 'line' || displayMode === 'actual') {
       if (!validOrigin(origin)) return { visible: false, reason: 'invalid_origin' };
-      if (!Number.isFinite(body.modelDistanceM) || body.modelDistanceM < 0) {
+      if (!Number.isFinite(drawingDistanceM) || drawingDistanceM < 0) {
         return { visible: false, reason: 'invalid_radius' };
       }
       if (Math.abs(origin.lat) > WEB_MERCATOR_MAX_LAT) return { visible: false, reason: 'outside_mercator' };
       assessment = { visible: true, reason: null };
     } else {
-      assessment = assessCircleVisibility(origin, body.modelDistanceM);
+      assessment = assessCircleVisibility(origin, drawingDistanceM);
     }
     if (!assessment.visible) return assessment;
     try {
       // 円はLeafletの球面近似、アイコンの位置は両方式ともWGS84楕円体。
-      const point = destinationPoint(origin, body.modelDistanceM, displayMode === 'line' ? bearingDeg : 0);
+      const point = destinationPoint(origin, drawingDistanceM, drawingBearingDeg);
       if (!validOrigin(point)) throw new Error(`Invalid destination for ${body.id}`);
       if (Math.abs(point.lat) > WEB_MERCATOR_MAX_LAT) {
         return { visible: false, reason: 'destination_outside_mercator' };
@@ -215,14 +219,14 @@ export function createMapController({
   }
 
   function render({ origin, bodies, recenter = false, moving = false, fit = false,
-    displayMode = 'rings', bearingDeg = 0, visibleBodies, selectedBodyId = null }) {
+    displayMode = 'rings', bearingDeg = 0, visibleBodies, selectedBodyId = null, centerBodyId = 'sun' }) {
     const statuses = new Map();
     const geometry = new Map();
     const visibleIds = visibleBodies == null ? null : new Set(visibleBodies);
     lastRenderSucceeded = false;
     if (!moving) {
       lastOrigin = origin;
-      lastModel = { origin, bodies, displayMode, bearingDeg, visibleBodies: visibleIds, selectedBodyId };
+      lastModel = { origin, bodies, displayMode, bearingDeg, visibleBodies: visibleIds, selectedBodyId, centerBodyId };
     }
     for (const body of bodies) {
       const status = visibleIds && !visibleIds.has(body.id)
@@ -288,20 +292,27 @@ export function createMapController({
         scaleControl.addTo(map);
       }
       // addToが失敗してもcleanup用の参照を保持する。
+      const centerBody = bodies.find((body) => body.id === centerBodyId);
       originMarker = leaflet.circleMarker(center, {
         radius: 7,
         color: '#fff8d6',
         weight: 2,
-        fillColor: '#ffca54',
+        fillColor: centerBody?.color ?? '#ffca54',
         fillOpacity: 1,
         interactive: false,
         className: 'origin-marker',
       });
       originMarker.addTo(map);
+      const originElement = originMarker.getElement();
+      if (originElement) {
+        originElement.dataset.centerBodyId = centerBodyId;
+        originElement.setAttribute('role', 'img');
+        originElement.setAttribute('aria-label', `${centerBody?.name.ja ?? centerBodyId}の基準位置`);
+      }
       for (const body of bodies) {
         if (!statuses.get(body.id).visible) continue;
         const selected = body.id === selectedBodyId;
-        if (displayMode !== 'line' && body.modelDistanceM > 0) {
+        if (displayMode === 'rings' && body.modelDistanceM > 0) {
           leaflet.circle(center, {
             radius: body.modelDistanceM,
             color: body.color,

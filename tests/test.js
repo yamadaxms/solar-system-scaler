@@ -4,6 +4,10 @@ import { createApp } from '../js/app.js';
 import { createMapController, normalizeLongitude, assessCircleVisibility } from '../js/map.js';
 import { destinationPoint, normalizeBearing } from '../js/geodesy.js';
 import { runPhase2MapTests } from './phase2-map-tests.js';
+import { runPhase3AstronomyTests } from './phase3-astronomy-tests.js';
+import { runPhase3BMathTests } from './phase3b-math-tests.js';
+import { runPhase3BMapTests } from './phase3b-map-tests.js';
+import { runPhase3BUiTests } from './phase3b-ui-tests.js';
 
 const results = [];
 const browserErrors = [];
@@ -473,13 +477,19 @@ try {
     } finally { ui.destroy(); }
   });
   await runPhase2MapTests({ test, assert, near, data, template, createApp, createMapController });
+  await runPhase3AstronomyTests({ test, assert, near, data, template, createApp, createMapController });
+  await runPhase3BMathTests({ test, assert, near, data });
+  await runPhase3BMapTests({ test, assert, near, data, template, createApp, createMapController });
+  await runPhase3BUiTests({ test, assert, near, data, template, createApp });
   await test('ブラウザの未捕捉例外・Promise失敗がない', () => assert(browserErrors.length === 0, browserErrors.join('; ')));
 } catch (error) {
   await test('テスト初期化', () => { throw error; });
 }
 
 const failed = results.filter((item) => !item.passed);
-const report = { done: true, passed: results.length - failed.length, failed: failed.length, results, browserErrors, geodesyEndpoints };
+const report = { done: true, passed: results.length - failed.length, failed: failed.length, results, browserErrors, geodesyEndpoints,
+  astronomyValidation: globalThis.__astronomyValidation,
+  geocentricValidation: globalThis.__geocentricValidation };
 window.__testResults = report;
 document.documentElement.dataset.testStatus = failed.length ? 'failed' : 'passed';
 document.querySelector('#test-summary').textContent = `${report.passed}件成功 / ${report.failed}件失敗。OSM実タイル取得なし。`;

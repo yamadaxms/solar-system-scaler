@@ -1,0 +1,2790 @@
+{
+  "method": "GeographicLib Python 2.1 (Karney), Geodesic.WGS84.Direct; production Vincenty code is not used",
+  "source": "https://geographiclib.sourceforge.io/html/python/code.html",
+  "referenceLicense": "MIT/X11; development reference only, no library code is distributed",
+  "generatedAt": "2026-12-08",
+  "ellipsoid": {
+    "name": "WGS84",
+    "semiMajorAxisM": 6378137,
+    "inverseFlattening": 298.257223563,
+    "source": "https://earth-info.nga.mil/?action=wgs84&dir=wgs84"
+  },
+  "scope": {
+    "reason": "Earth-centered actual 3D distances exceed the original 425 km geodesy reference range at model Sun diameter 100 m.",
+    "sampleMaximum3DMapDistanceM": 536501.5594600363,
+    "sampleMaximumProjectedMapDistanceM": 514527.519130928,
+    "sampleMaximumBody": "pluto",
+    "sampleMaximumUtc": "2100-04-15T12:00:00Z",
+    "rangeNote": "These maxima are from 241 independent astronomy reference epochs, not a proof for every instant."
+  },
+  "validation": {
+    "minDistanceM": 0,
+    "maxDistanceM": 560000,
+    "distanceRelativeTolerance": 0.001,
+    "zeroAndShortDistanceAbsoluteToleranceM": 0.0001,
+    "positionAbsoluteToleranceM": 0.0001,
+    "bearingAbsoluteToleranceDeg": 1e-05,
+    "bearingMinimumDistanceM": 1
+  },
+  "cases": [
+    {
+      "id": "sapporo-0m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0.01m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 43.061800090013904,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0.01m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.35450012276084
+      }
+    },
+    {
+      "id": "sapporo-0.01m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 43.061799909986085,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0.01m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 43.0618,
+        "lng": 141.35449987723916
+      }
+    },
+    {
+      "id": "sapporo-0.01m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 43.06180007141283,
+        "lng": 141.35450007473207
+      }
+    },
+    {
+      "id": "sapporo-0.1m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 43.0618009001391,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0.1m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 43.06179999999999,
+        "lng": 141.35450122760844
+      }
+    },
+    {
+      "id": "sapporo-0.1m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 43.06179909986089,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-0.1m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 43.06179999999999,
+        "lng": 141.35449877239157
+      }
+    },
+    {
+      "id": "sapporo-0.1m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 43.06180071412836,
+        "lng": 141.35450074732069
+      }
+    },
+    {
+      "id": "sapporo-1m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 43.06180900139103,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-1m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 43.06179999999934,
+        "lng": 141.3545122760844
+      }
+    },
+    {
+      "id": "sapporo-1m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 43.06179099860894,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-1m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 43.06179999999934,
+        "lng": 141.3544877239156
+      }
+    },
+    {
+      "id": "sapporo-1m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 43.061807141283396,
+        "lng": 141.35450747320755
+      }
+    },
+    {
+      "id": "sapporo-425000m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 425000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 46.88610607814453,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-425000m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 425000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 42.94303049017115,
+        "lng": 146.56513455735168
+      }
+    },
+    {
+      "id": "sapporo-425000m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 425000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 39.23493066358023,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-425000m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 425000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 42.94303049017115,
+        "lng": 136.14386544264832
+      }
+    },
+    {
+      "id": "sapporo-425000m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 425000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 46.04880609360782,
+        "lng": 144.6968162450972
+      }
+    },
+    {
+      "id": "sapporo-500000m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 500000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 47.56071697844783,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-500000m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 500000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 42.8974964795431,
+        "lng": 147.48164360317074
+      }
+    },
+    {
+      "id": "sapporo-500000m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 500000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 38.55933728762119,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-500000m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 500000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 42.8974964795431,
+        "lng": 135.22735639682926
+      }
+    },
+    {
+      "id": "sapporo-500000m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 500000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 46.56512701151512,
+        "lng": 145.32357856699895
+      }
+    },
+    {
+      "id": "sapporo-560000m-0deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 560000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 48.10034829170934,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-560000m-90deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 560000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 42.8557933327279,
+        "lng": 148.213812696452
+      }
+    },
+    {
+      "id": "sapporo-560000m-180deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 560000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 38.018806271223646,
+        "lng": 141.3545
+      }
+    },
+    {
+      "id": "sapporo-560000m-270deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 560000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 42.8557933327279,
+        "lng": 134.495187303548
+      }
+    },
+    {
+      "id": "sapporo-560000m-37.5deg",
+      "origin": {
+        "lat": 43.0618,
+        "lng": 141.3545
+      },
+      "distanceM": 560000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 46.97563680942557,
+        "lng": 145.83358605625577
+      }
+    },
+    {
+      "id": "equator-0m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 0.0,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 0.0,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 0.0,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0.01m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 9.043694770503821e-08,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0.01m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 8.983152841195215e-08
+      }
+    },
+    {
+      "id": "equator-0.01m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -9.043694770503821e-08,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0.01m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": -8.983152841195215e-08
+      }
+    },
+    {
+      "id": "equator-0.01m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 7.174845454753583e-08,
+        "lng": 5.468596960609748e-08
+      }
+    },
+    {
+      "id": "equator-0.1m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 9.04369477050382e-07,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0.1m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 8.983152841195216e-07
+      }
+    },
+    {
+      "id": "equator-0.1m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -9.04369477050382e-07,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-0.1m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": -8.983152841195216e-07
+      }
+    },
+    {
+      "id": "equator-0.1m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 7.174845454753583e-07,
+        "lng": 5.46859696060975e-07
+      }
+    },
+    {
+      "id": "equator-1m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 9.04369477050382e-06,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-1m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 8.983152841195214e-06
+      }
+    },
+    {
+      "id": "equator-1m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -9.04369477050382e-06,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-1m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": -8.983152841195214e-06
+      }
+    },
+    {
+      "id": "equator-1m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 7.174845454753569e-06,
+        "lng": 5.468596960609776e-06
+      }
+    },
+    {
+      "id": "equator-425000m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 425000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 3.843512436050347,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-425000m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 425000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 3.817839957507967
+      }
+    },
+    {
+      "id": "equator-425000m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 425000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -3.843512436050347,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-425000m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 425000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": -3.817839957507967
+      }
+    },
+    {
+      "id": "equator-425000m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 425000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 3.048437691327191,
+        "lng": 2.326335068221721
+      }
+    },
+    {
+      "id": "equator-500000m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 500000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 4.52175323353737,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-500000m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 500000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 4.491576420597608
+      }
+    },
+    {
+      "id": "equator-500000m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 500000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -4.52175323353737,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-500000m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 500000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": -4.491576420597608
+      }
+    },
+    {
+      "id": "equator-500000m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 500000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 3.586002905998185,
+        "lng": 2.737851538565894
+      }
+    },
+    {
+      "id": "equator-560000m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 560000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 5.064336838063978,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-560000m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 560000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 5.030565591069321
+      }
+    },
+    {
+      "id": "equator-560000m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 560000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -5.064336838063978,
+        "lng": 0.0
+      }
+    },
+    {
+      "id": "equator-560000m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 560000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": -5.030565591069321
+      }
+    },
+    {
+      "id": "equator-560000m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 0
+      },
+      "distanceM": 560000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 4.015918034523912,
+        "lng": 3.067407477462109
+      }
+    },
+    {
+      "id": "high-north-0m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 84.9,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 84.9,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 84.9,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 84.9,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 84.9,
+        "lng": 30.000000000000004
+      }
+    },
+    {
+      "id": "high-north-0.01m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 84.9000000895375,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0.01m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 84.9,
+        "lng": 30.000001007181872
+      }
+    },
+    {
+      "id": "high-north-0.01m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 84.89999991046251,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0.01m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 84.9,
+        "lng": 29.999998992818128
+      }
+    },
+    {
+      "id": "high-north-0.01m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 84.90000007103488,
+        "lng": 30.00000061313349
+      }
+    },
+    {
+      "id": "high-north-0.1m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 84.90000089537493,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0.1m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 84.89999999999992,
+        "lng": 30.00001007181872
+      }
+    },
+    {
+      "id": "high-north-0.1m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 84.89999910462508,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-0.1m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 84.89999999999992,
+        "lng": 29.99998992818128
+      }
+    },
+    {
+      "id": "high-north-0.1m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 84.90000071034866,
+        "lng": 30.000006131335613
+      }
+    },
+    {
+      "id": "high-north-1m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 84.90000895374926,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-1m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 84.89999999999216,
+        "lng": 30.000100718187195
+      }
+    },
+    {
+      "id": "high-north-1m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 84.89999104625075,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-1m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 84.89999999999216,
+        "lng": 29.999899281812805
+      }
+    },
+    {
+      "id": "high-north-1m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 84.90000710348399,
+        "lng": 30.000061313432738
+      }
+    },
+    {
+      "id": "high-north-425000m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 88.70517317794393,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-425000m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 83.63980977000504,
+        "lng": 66.80356079757556
+      }
+    },
+    {
+      "id": "high-north-425000m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 81.09437505036786,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-425000m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 83.63980977000504,
+        "lng": -6.80356079757555
+      }
+    },
+    {
+      "id": "high-north-425000m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 86.88830726994476,
+        "lng": 78.09314374667676
+      }
+    },
+    {
+      "id": "high-north-500000m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 89.37665270975376,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-500000m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 83.21773086245,
+        "lng": 71.37117594186111
+      }
+    },
+    {
+      "id": "high-north-500000m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 80.4227223451271,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-500000m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 83.21773086245,
+        "lng": -11.371175941861118
+      }
+    },
+    {
+      "id": "high-north-500000m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 86.86878791518836,
+        "lng": 90.44333764133242
+      }
+    },
+    {
+      "id": "high-north-560000m-0deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 89.91383499954748,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-560000m-90deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 82.85264570083791,
+        "lng": 74.62294939916205
+      }
+    },
+    {
+      "id": "high-north-560000m-180deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 79.8853814652159,
+        "lng": 30.0
+      }
+    },
+    {
+      "id": "high-north-560000m-270deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 82.85264570083791,
+        "lng": -14.622949399162046
+      }
+    },
+    {
+      "id": "high-north-560000m-37.5deg",
+      "origin": {
+        "lat": 84.9,
+        "lng": 30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 86.75182542815354,
+        "lng": 99.87830643745711
+      }
+    },
+    {
+      "id": "high-south-0m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -84.9,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -84.9,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -84.9,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -84.9,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -84.9,
+        "lng": -30.000000000000004
+      }
+    },
+    {
+      "id": "high-south-0.01m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -84.89999991046251,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0.01m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -84.9,
+        "lng": -29.999998992818128
+      }
+    },
+    {
+      "id": "high-south-0.01m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -84.9000000895375,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0.01m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -84.9,
+        "lng": -30.000001007181872
+      }
+    },
+    {
+      "id": "high-south-0.01m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -84.89999992896514,
+        "lng": -29.999999386866538
+      }
+    },
+    {
+      "id": "high-south-0.1m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -84.89999910462508,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0.1m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -84.89999999999992,
+        "lng": -29.99998992818128
+      }
+    },
+    {
+      "id": "high-south-0.1m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -84.90000089537493,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-0.1m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -84.89999999999992,
+        "lng": -30.00001007181872
+      }
+    },
+    {
+      "id": "high-south-0.1m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -84.89999928965129,
+        "lng": -29.999993868666103
+      }
+    },
+    {
+      "id": "high-south-1m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -84.89999104625075,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-1m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -84.89999999999216,
+        "lng": -29.999899281812805
+      }
+    },
+    {
+      "id": "high-south-1m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -84.90000895374926,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-1m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -84.89999999999216,
+        "lng": -30.000100718187195
+      }
+    },
+    {
+      "id": "high-south-1m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -84.89999289651023,
+        "lng": -29.999938686737607
+      }
+    },
+    {
+      "id": "high-south-425000m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -81.09437505036786,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-425000m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -83.63980977000504,
+        "lng": 6.80356079757555
+      }
+    },
+    {
+      "id": "high-south-425000m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -88.70517317794393,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-425000m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -83.63980977000504,
+        "lng": -66.80356079757556
+      }
+    },
+    {
+      "id": "high-south-425000m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 425000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -81.55763922782035,
+        "lng": -14.026867029744901
+      }
+    },
+    {
+      "id": "high-south-500000m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -80.4227223451271,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-500000m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -83.21773086245,
+        "lng": 11.371175941861118
+      }
+    },
+    {
+      "id": "high-south-500000m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -89.37665270975376,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-500000m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -83.21773086245,
+        "lng": -71.37117594186111
+      }
+    },
+    {
+      "id": "high-south-500000m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 500000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -80.92994475313857,
+        "lng": -12.456458068661142
+      }
+    },
+    {
+      "id": "high-south-560000m-0deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -79.8853814652159,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-560000m-90deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -82.85264570083791,
+        "lng": 14.622949399162046
+      }
+    },
+    {
+      "id": "high-south-560000m-180deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -89.91383499954748,
+        "lng": -30.0
+      }
+    },
+    {
+      "id": "high-south-560000m-270deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -82.85264570083791,
+        "lng": -74.62294939916205
+      }
+    },
+    {
+      "id": "high-south-560000m-37.5deg",
+      "origin": {
+        "lat": -84.9,
+        "lng": -30
+      },
+      "distanceM": 560000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -80.42351406525498,
+        "lng": -11.347801392419292
+      }
+    },
+    {
+      "id": "dateline-east-0m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0.01m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 9.043694770503821e-08,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0.01m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.99900008983153
+      }
+    },
+    {
+      "id": "dateline-east-0.01m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -9.043694770503821e-08,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0.01m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.99899991016846
+      }
+    },
+    {
+      "id": "dateline-east-0.01m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 7.174845454753583e-08,
+        "lng": 179.99900005468598
+      }
+    },
+    {
+      "id": "dateline-east-0.1m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 9.04369477050382e-07,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0.1m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.99900089831527
+      }
+    },
+    {
+      "id": "dateline-east-0.1m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -9.04369477050382e-07,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-0.1m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.99899910168472
+      }
+    },
+    {
+      "id": "dateline-east-0.1m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 7.174845454753583e-07,
+        "lng": 179.9990005468597
+      }
+    },
+    {
+      "id": "dateline-east-1m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 9.04369477050382e-06,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-1m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.99900898315283
+      }
+    },
+    {
+      "id": "dateline-east-1m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -9.04369477050382e-06,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-1m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 179.99899101684716
+      }
+    },
+    {
+      "id": "dateline-east-1m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 7.174845454753569e-06,
+        "lng": 179.99900546859695
+      }
+    },
+    {
+      "id": "dateline-east-425000m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 3.843512436050347,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-425000m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": -176.18316004249203
+      }
+    },
+    {
+      "id": "dateline-east-425000m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -3.843512436050347,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-425000m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 176.18116004249202
+      }
+    },
+    {
+      "id": "dateline-east-425000m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 3.048437691327191,
+        "lng": -177.6746649317783
+      }
+    },
+    {
+      "id": "dateline-east-500000m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 4.52175323353737,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-500000m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": -175.5094235794024
+      }
+    },
+    {
+      "id": "dateline-east-500000m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -4.52175323353737,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-500000m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 175.5074235794024
+      }
+    },
+    {
+      "id": "dateline-east-500000m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 3.586002905998185,
+        "lng": -177.2631484614341
+      }
+    },
+    {
+      "id": "dateline-east-560000m-0deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": 5.064336838063978,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-560000m-90deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": 0.0,
+        "lng": -174.97043440893069
+      }
+    },
+    {
+      "id": "dateline-east-560000m-180deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -5.064336838063978,
+        "lng": 179.999
+      }
+    },
+    {
+      "id": "dateline-east-560000m-270deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": 0.0,
+        "lng": 174.96843440893068
+      }
+    },
+    {
+      "id": "dateline-east-560000m-37.5deg",
+      "origin": {
+        "lat": 0,
+        "lng": 179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": 4.015918034523912,
+        "lng": -176.9335925225379
+      }
+    },
+    {
+      "id": "dateline-west-0m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -39.99999999999999,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.99999999999999,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -39.99999999999999,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.99999999999999,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -39.999999999999986,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0.01m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -39.999999909938,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0.01m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.99999999999999,
+        "lng": -179.99899988289556
+      }
+    },
+    {
+      "id": "dateline-west-0.01m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -40.00000009006199,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0.01m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.99999999999999,
+        "lng": -179.99900011710443
+      }
+    },
+    {
+      "id": "dateline-west-0.01m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.01,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -39.99999992854901,
+        "lng": -179.99899992871133
+      }
+    },
+    {
+      "id": "dateline-west-0.1m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -39.99999909938009,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0.1m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.999999999999986,
+        "lng": -179.99899882895556
+      }
+    },
+    {
+      "id": "dateline-west-0.1m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -40.000000900619895,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-0.1m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.999999999999986,
+        "lng": -179.99900117104443
+      }
+    },
+    {
+      "id": "dateline-west-0.1m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 0.1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -39.99999928549018,
+        "lng": -179.99899928711332
+      }
+    },
+    {
+      "id": "dateline-west-1m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -39.999990993800964,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-1m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.99999999999941,
+        "lng": -179.99898828955577
+      }
+    },
+    {
+      "id": "dateline-west-1m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -40.000009006199015,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-1m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.99999999999941,
+        "lng": -179.99901171044422
+      }
+    },
+    {
+      "id": "dateline-west-1m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 1,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -39.99999285490168,
+        "lng": -179.99899287113396
+      }
+    },
+    {
+      "id": "dateline-west-425000m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -36.17110904277659,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-425000m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.89326347785504,
+        "lng": -175.0272189336236
+      }
+    },
+    {
+      "id": "dateline-west-425000m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -43.82635906425542,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-425000m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.89326347785504,
+        "lng": 175.0292189336236
+      }
+    },
+    {
+      "id": "dateline-west-425000m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 425000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -36.92538025699931,
+        "lng": -177.09611621861805
+      }
+    },
+    {
+      "id": "dateline-west-500000m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -35.49516490537112,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-500000m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.85233225813857,
+        "lng": -174.15216752917448
+      }
+    },
+    {
+      "id": "dateline-west-500000m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -44.50133275552424,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-500000m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.85233225813857,
+        "lng": 174.1541675291745
+      }
+    },
+    {
+      "id": "dateline-west-500000m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 500000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -36.375483738346205,
+        "lng": -176.6084745259845
+      }
+    },
+    {
+      "id": "dateline-west-560000m-0deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 0,
+      "expected": {
+        "lat": -34.954354928857256,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-560000m-90deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 90,
+      "expected": {
+        "lat": -39.81483960820424,
+        "lng": -173.45292669082278
+      }
+    },
+    {
+      "id": "dateline-west-560000m-180deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 180,
+      "expected": {
+        "lat": -45.04125404857175,
+        "lng": -179.999
+      }
+    },
+    {
+      "id": "dateline-west-560000m-270deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 270,
+      "expected": {
+        "lat": -39.81483960820424,
+        "lng": 173.4549266908228
+      }
+    },
+    {
+      "id": "dateline-west-560000m-37.5deg",
+      "origin": {
+        "lat": -40,
+        "lng": -179.999
+      },
+      "distanceM": 560000,
+      "bearingDeg": 37.5,
+      "expected": {
+        "lat": -35.934113594398184,
+        "lng": -176.2232883038541
+      }
+    }
+  ],
+  "observedValidation": {
+    "implementation": "js/geodesy.js",
+    "implementationSha256": "d0770fcf53713f355248b2aa37b15045ccb1ad962f47715b9fecc78eba3532aa",
+    "comparison": "JavaScript Vincenty output compared by independent GeographicLib WGS84.Inverse (endpoint separation, origin-distance, initial bearing)",
+    "caseCount": 210,
+    "allPassed": true,
+    "maximumErrors": {
+      "distanceRelative": {
+        "value": 6.077689499242589e-07,
+        "caseId": "equator-0.01m-90deg"
+      },
+      "distanceAbsoluteM": {
+        "value": 3.6354176700115204e-06,
+        "caseId": "dateline-west-560000m-90deg"
+      },
+      "endpointErrorM": {
+        "value": 3.6455061194254764e-06,
+        "caseId": "dateline-west-560000m-270deg"
+      },
+      "bearingErrorDegAtLeast1M": {
+        "value": 2.4943992116277514e-07,
+        "caseId": "equator-1m-37.5deg"
+      },
+      "shortDistanceAbsoluteM": {
+        "value": 6.990761247660515e-09,
+        "caseId": "dateline-east-0.1m-90deg"
+      }
+    }
+  }
+}

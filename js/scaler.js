@@ -1,3 +1,5 @@
+import { normalizeRotation, projectForMap, relativePosition } from './placement.js';
+
 export const MIN_SUN_DIAMETER_M = 0.01;
 export const MAX_SUN_DIAMETER_M = 100;
 
@@ -36,6 +38,12 @@ export function parseBearing(value) {
   return bearing;
 }
 
+export function parseRotation(value) {
+  const rotation = parseNumber(value);
+  normalizeRotation(rotation);
+  return rotation;
+}
+
 // 天文定数は配布データだけから受け取る。座標計算はastronomy.jsへ分離する。
 export function calculateMeanModel(data, sunDiameterM) {
   parseSunDiameter(sunDiameterM);
@@ -47,7 +55,9 @@ export function calculateMeanModel(data, sunDiameterM) {
       meanDistanceKm,
       distanceKm: meanDistanceKm,
       distanceMode: 'mean',
+      centerBodyId: 'sun',
       modelDistanceM: meanDistanceKm / sunDiameterKm * sunDiameterM,
+      mapDistanceM: meanDistanceKm / sunDiameterKm * sunDiameterM,
       modelDiameterM: body.diameterKm / sunDiameterKm * sunDiameterM,
       lightTravelTimeS: meanDistanceKm / speedOfLightKmS,
     };
@@ -55,18 +65,40 @@ export function calculateMeanModel(data, sunDiameterM) {
 }
 
 // 地図・時刻系に依存せず、確定したAU座標を同じ縮尺に換算する。
-export function calculateActualModel(data, sunDiameterM, positions, dateUtc) {
+export function calculateActualModel(data, sunDiameterM, positions, dateUtc, {
+  centerBodyId = 'sun', displayMode = 'rings', rotationDeg = 0,
+} = {}) {
+  if (!['sun', 'earth'].includes(centerBodyId) || !['rings', 'line', 'actual'].includes(displayMode)) {
+    throw new RangeError('invalidConfiguration');
+  }
+  if (!positions || typeof positions.get !== 'function') throw new Error('astronomyCalculation');
+  normalizeRotation(rotationDeg);
+  const centerPosition = positions?.get?.(centerBodyId);
+  const metersPerAu = data.constants.auKm / data.constants.sunDiameterKm * sunDiameterM;
   return calculateMeanModel(data, sunDiameterM).map((body) => {
     const position = positions.get(body.id);
     if (!position || ![position.x, position.y, position.z, position.distanceAu].every(Number.isFinite)
       || position.distanceAu < 0) throw new Error('astronomyCalculation');
-    const geometricDistanceKm = position.distanceAu * data.constants.auKm;
+    const relative = relativePosition(position, centerPosition, { isCenter: body.id === centerBodyId });
+    const projection = projectForMap(relative, rotationDeg);
+    const geometricDistanceKm = relative.distanceAu * data.constants.auKm;
+    const projectedDistanceKm = relative.projectedDistanceAu * data.constants.auKm;
+    const relativeZKm = relative.relativeZAu * data.constants.auKm;
+    const modelDistanceM = relative.distanceAu * metersPerAu;
+    const modelProjectedDistanceM = relative.projectedDistanceAu * metersPerAu;
     return { ...body,
-      distanceMode: 'actual', dateUtc, frame: position.frame,
-      vectorAu: { x: position.x, y: position.y, z: position.z },
-      geometricDistanceAu: position.distanceAu, geometricDistanceKm,
+      distanceMode: 'actual', dateUtc, frame: relative.frame, centerBodyId,
+      vectorAu: { x: relative.x, y: relative.y, z: relative.z },
+      geometricDistanceAu: relative.distanceAu, geometricDistanceKm,
+      projectedDistanceAu: relative.projectedDistanceAu, projectedDistanceKm,
+      relativeZAu: relative.relativeZAu, relativeZKm,
       distanceKm: geometricDistanceKm,
-      modelDistanceM: geometricDistanceKm / data.constants.sunDiameterKm * sunDiameterM,
+      modelDistanceM, modelProjectedDistanceM,
+      modelZOffsetM: relative.relativeZAu * metersPerAu,
+      mapDistanceM: displayMode === 'actual' ? modelProjectedDistanceM : modelDistanceM,
+      mapBearingDeg: projection.bearingDeg,
+      mapNorthM: projection.northAu * metersPerAu,
+      mapEastM: projection.eastAu * metersPerAu,
       lightTravelTimeS: geometricDistanceKm / data.constants.speedOfLightKmS,
     };
   });

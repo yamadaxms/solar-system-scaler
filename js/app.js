@@ -1,4 +1,4 @@
-import { calculateMeanModel, calculateActualModel, formatDistance, formatDimension, formatDuration, parseBearing, parseOrigin, parseSunDiameter } from './scaler.js';
+import { calculateMeanModel, calculateActualModel, formatDistance, formatDimension, formatDuration, parseBearing, parseRotation, parseOrigin, parseSunDiameter } from './scaler.js';
 import { loadBodyData } from './data.js';
 import { message } from './messages.js';
 import { createMapController, normalizeLongitude } from './map.js';
@@ -19,6 +19,7 @@ export async function createApp({
   const events = new AbortController();
   const state = { origin: { ...INITIAL_ORIGIN }, sunDiameterM: 1, models: [], data: null,
     displayMode: 'rings', bearingDeg: 0, visibleBodies: new Set(), selectedBodyId: 'earth',
+    centerBodyId: 'sun', rotationDeg: 0,
     distanceMode: 'mean', dateUtc: new Date(Math.floor(now().getTime() / 1000) * 1000).toISOString() };
   let positionCache = null;
   let map = null;
@@ -63,17 +64,19 @@ export async function createApp({
     });
   }
 
-  function calculateModels({ diameter = state.sunDiameterM, mode = state.distanceMode, dateUtc = state.dateUtc } = {}) {
+  function calculateModels({ diameter = state.sunDiameterM, mode = state.distanceMode, dateUtc = state.dateUtc,
+    centerBodyId = state.centerBodyId, displayMode = state.displayMode, rotationDeg = state.rotationDeg } = {}) {
     if (mode === 'mean') return calculateMeanModel(state.data, diameter);
+    const options = { centerBodyId, displayMode, rotationDeg };
     if (positionCache?.dateUtc !== dateUtc) {
       // 同じ日時の縮尺・表示変更では軌道計算を繰り返さない。
       const positions = calculatePositions(dateUtc);
-      const models = calculateActualModel(state.data, diameter, positions, dateUtc);
+      const models = calculateActualModel(state.data, diameter, positions, dateUtc, options);
       // 不完全な座標をキャッシュし、同じ日時の再試行を妨げない。
       positionCache = { dateUtc, positions };
       return models;
     }
-    return calculateActualModel(state.data, diameter, positionCache.positions, dateUtc);
+    return calculateActualModel(state.data, diameter, positionCache.positions, dateUtc, options);
   }
 
   function astronomyError(error) {
@@ -94,12 +97,52 @@ export async function createApp({
 
   function renderModelContext() {
     const actual = state.distanceMode === 'actual';
-    const context = `${message(state.distanceMode)} · ${actual ? state.dateUtc : '軌道長半径'}`;
+    const center = state.data.bodies.find((body) => body.id === state.centerBodyId);
+    const placement = state.displayMode === 'actual' ? message('actualPlacement') : message(state.displayMode);
+    const context = `${message(state.distanceMode)} · ${center.name.ja}起点 · ${placement} · ${actual ? state.dateUtc : '軌道長半径'}`;
     element('distance-mode').value = state.distanceMode;
+    element('center-body').value = state.centerBodyId;
+    element('display-mode').value = state.displayMode;
+    element('bearing-controls').hidden = state.displayMode !== 'line';
+    element('rotation-controls').hidden = state.displayMode !== 'actual';
     element('distance-model-note').textContent = message(actual ? 'actualModelNote' : 'meanModelNote');
     element('model-context').textContent = context;
-    element('body-table-caption').textContent = `${context}。太陽からの模型距離一覧。`;
-    element('map-mode-label').textContent = `太陽起点 · ${message(state.displayMode)} · ${actual ? '実距離' : '平均距離'}`;
+    element('body-table-caption').textContent = `${context}。${state.displayMode === 'actual' ? '三次元距離と地図用の投影距離' : '起点からの模型距離'}の一覧。`;
+    element('bodies-heading').textContent = `${center.name.ja}からの模型距離`;
+    element('origin-heading').textContent = `${center.name.ja}を置く場所`;
+    element('map-mode-label').textContent = `${center.name.ja}起点 · ${placement} · ${actual ? '実距離' : '平均距離'}`;
+    element('placement-note').textContent = message(state.displayMode === 'actual' ? 'actualPlacementNote' : state.displayMode === 'line' ? 'linePlacementNote' : 'ringPlacementNote');
+  }
+
+  // 組み合わせを正規化し、計算が成功してから関連状態をまとめて確定する。
+  function setConfiguration(changes) {
+    let distanceMode = changes.distanceMode ?? state.distanceMode;
+    let centerBodyId = changes.centerBodyId ?? state.centerBodyId;
+    let displayMode = changes.displayMode ?? state.displayMode;
+    if (!['mean', 'actual'].includes(distanceMode) || !['sun', 'earth'].includes(centerBodyId)
+      || !['rings', 'line', 'actual'].includes(displayMode)) return false;
+    let notice = null;
+    if (changes.distanceMode === 'mean') {
+      if (centerBodyId !== 'sun' || displayMode === 'actual') notice = 'autoMeanReset';
+      centerBodyId = 'sun';
+      if (displayMode === 'actual') displayMode = 'rings';
+    } else if (distanceMode === 'mean' && (centerBodyId === 'earth' || displayMode === 'actual')) {
+      distanceMode = 'actual';
+      notice = changes.centerBodyId === 'earth' ? 'autoActualEarth' : 'autoActualPlacement';
+    }
+    try {
+      const models = calculateModels({ mode: distanceMode, centerBodyId, displayMode });
+      Object.assign(state, { distanceMode, centerBodyId, displayMode });
+      element('astronomy-status').hidden = true;
+      element('combination-status').hidden = !notice;
+      element('combination-status').textContent = notice ? message(notice) : '';
+      render({ models });
+      return true;
+    } catch (error) {
+      renderModelContext();
+      astronomyError(error);
+      return false;
+    }
   }
 
   function setDate(date) {
@@ -153,10 +196,18 @@ export async function createApp({
       const distance = doc.createElement('td');
       distance.dataset.modelDistance = String(body.modelDistanceM);
       distance.textContent = formatDistance(body.modelDistanceM);
+      if (state.displayMode === 'actual') {
+        const projected = doc.createElement('small');
+        projected.className = 'projected-distance';
+        projected.dataset.mapDistance = String(body.mapDistanceM);
+        projected.textContent = `投影 ${formatDistance(body.modelProjectedDistanceM)}`;
+        distance.prepend(doc.createTextNode('3D '));
+        distance.append(projected);
+      }
       const mapState = visibility.get(body.id);
       const statusCell = doc.createElement('td');
       statusCell.className = 'body-map-state';
-      statusCell.textContent = mapState?.visible ? message(body.id === 'sun' ? 'origin' : 'shown') : message('hidden');
+      statusCell.textContent = mapState?.visible ? message(body.id === state.centerBodyId ? 'origin' : 'shown') : message('hidden');
       statusCell.classList.toggle('is-hidden', !mapState?.visible);
       row.append(name, distance, statusCell);
       fragment.append(row);
@@ -176,8 +227,9 @@ export async function createApp({
         .find((control) => control.dataset[focusKind] === focusId)?.focus({ preventScroll: true });
     }
     element('visible-count').textContent = `${state.visibleBodies.size} / ${state.models.length}天体`;
-    const earth = state.models.find((body) => body.id === 'earth');
-    element('earth-distance').textContent = formatDistance(earth.modelDistanceM);
+    const example = state.models.find((body) => body.id === (state.centerBodyId === 'earth' ? 'sun' : 'earth'));
+    element('earth-distance').textContent = formatDistance(example.modelDistanceM);
+    element('summary-target').textContent = state.centerBodyId === 'earth' ? '地球から太陽は' : '地球は';
     element('sun-summary').textContent = formatDistance(state.sunDiameterM);
   }
 
@@ -201,7 +253,7 @@ export async function createApp({
     });
     if (!items.length) {
       const item = doc.createElement('li');
-      item.textContent = message('noVisibleBodies');
+      item.textContent = message(state.centerBodyId === 'sun' ? 'noVisibleBodies' : 'noVisibleBodiesAtCenter');
       items.push(item);
     }
     const focused = doc.activeElement?.dataset.legendBody;
@@ -214,6 +266,7 @@ export async function createApp({
     const body = state.models.find((model) => model.id === state.selectedBodyId);
     if (!body) return;
     const actual = state.distanceMode === 'actual';
+    const centerName = state.data.bodies.find((entry) => entry.id === state.centerBodyId).name.ja;
     element('details-heading').textContent = `${body.name.ja}の詳細 · ${message(state.distanceMode)}`;
     const grid = doc.createElement('dl');
     grid.className = 'body-details-grid';
@@ -224,12 +277,19 @@ export async function createApp({
       ['diameterKm', '実際の直径（採用値）', `${number(body.diameterKm)} km`, body.diameterKm],
       ['semiMajorAxisAu', '採用した軌道長半径', body.semiMajorAxisAu == null ? '該当なし（起点）' : `${number(body.semiMajorAxisAu, 8)} AU`, body.semiMajorAxisAu ?? ''],
       ['modelDiameterM', '模型直径', formatDimension(body.modelDiameterM), body.modelDiameterM],
-      ['modelDistanceM', '太陽からの模型距離', formatDistance(body.modelDistanceM), body.modelDistanceM],
+      ['modelDistanceM', actual ? '三次元距離の模型換算値' : '太陽からの模型距離', formatDistance(body.modelDistanceM), body.modelDistanceM],
       ...(actual ? [
+        ['centerBodyId', '起点天体', centerName, state.centerBodyId],
         ['geometricDistanceKm', '指定日時の三次元幾何学距離', `${number(body.geometricDistanceKm, 3)} km`, body.geometricDistanceKm],
         ['geometricDistanceAu', '三次元距離（AU）', `${number(body.geometricDistanceAu, 8)} AU`, body.geometricDistanceAu],
         ['dateUtc', '計算対象日時（UTC）', body.dateUtc, body.dateUtc],
-        ['frame', '座標系・中心', 'J2000平均黄道座標 · 太陽中心 · AU', body.frame],
+        ['projectedDistanceKm', '平面への投影距離', `${number(body.projectedDistanceKm, 3)} km`, body.projectedDistanceKm],
+        ['modelProjectedDistanceM', '投影距離の模型換算値', formatDistance(body.modelProjectedDistanceM), body.modelProjectedDistanceM],
+        ['relativeZKm', '起点からのZ相対位置（符号付き）', `${number(body.relativeZKm, 3)} km`, body.relativeZKm],
+        ['modelZOffsetM', 'Z相対位置の模型換算値', `${body.modelZOffsetM < 0 ? '−' : body.modelZOffsetM > 0 ? '+' : ''}${formatDistance(Math.abs(body.modelZOffsetM))}`, body.modelZOffsetM],
+        ['mapDistanceM', '地図配置に使う距離', formatDistance(body.mapDistanceM), body.mapDistanceM],
+        ['mapBearingDeg', '実配置の地図方位', body.mapBearingDeg == null ? '未定義（投影距離0）' : `${number(body.mapBearingDeg, 3)}°`, body.mapBearingDeg ?? ''],
+        ['frame', '座標系・中心', `J2000平均黄道座標 · ${centerName}中心 · AU`, body.frame],
         ...['x', 'y', 'z'].map(axis => [`vector${axis.toUpperCase()}Au`, `${axis} 座標（AU）`, `${number(body.vectorAu[axis], 8)} AU`, body.vectorAu[axis]]),
       ] : [['meanDistanceKm', '採用距離の実寸値', `${number(body.meanDistanceKm, 3)} km`, body.meanDistanceKm]]),
       ['lightTravelTimeS', `光到達時間（${actual ? '幾何学距離' : '採用距離'}・片道）`, formatDuration(body.lightTravelTimeS), body.lightTravelTimeS],
@@ -244,7 +304,7 @@ export async function createApp({
       group.append(term, description); grid.append(group);
     }
     const note = doc.createElement('p'); note.className = 'body-detail-note';
-    note.textContent = `${actual ? '指定日時の幾何学的位置を計算しています。光行時間・光行差の補正なし。日時はUTC≒UT1とΔT推定による近似です。光到達時間は距離/cの教育用換算です。' : '軌道長半径による固定モデルです。指定日時の実距離ではありません。'} アイコンの大きさは視認用で、模型直径とは異なります。${body.semiMajorAxisEpoch ? ` 平均モデルの基準: ${body.semiMajorAxisEpoch}。` : ''} ${body.notes ?? ''}`;
+    note.textContent = `${actual ? '指定日時の幾何学的位置を計算しています。光行時間・光行差の補正なし。日時はUTC≒UT1とΔT推定による近似です。光到達時間は三次元距離/cの教育用換算です。投影面は起点を通りJ2000平均黄道XY平面に平行で、Zの正は黄道北側です。地図用の投影距離と三次元距離は別の値です。' : '軌道長半径による固定モデルです。指定日時の実距離ではありません。'} アイコンの大きさは視認用で、模型直径とは異なります。${body.semiMajorAxisEpoch ? ` 平均モデルの基準: ${body.semiMajorAxisEpoch}。` : ''} ${body.notes ?? ''}`;
     const sources = doc.createElement('p'); sources.className = 'detail-sources';
     sources.append(doc.createTextNode('出典: '));
     for (const id of new Set([body.diameterSourceId, body.semiMajorAxisSourceId].filter(Boolean))) {
@@ -281,6 +341,7 @@ export async function createApp({
       try {
         visibility = map.updateModel({ origin: state.origin, bodies: state.models, recenter,
           displayMode: state.displayMode, bearingDeg: state.bearingDeg,
+          centerBodyId: state.centerBodyId,
           visibleBodies: state.visibleBodies, selectedBodyId: state.selectedBodyId });
         // 再描画成功時は描画エラーのみを解除し、タイル障害は維持する。
         renderFailed = [...visibility.values()].some((item) => item.reason === 'render_failed');
@@ -348,31 +409,30 @@ export async function createApp({
   }
 
   const on = (id, type, callback) => element(id).addEventListener(type, callback, { signal: events.signal });
-  on('distance-mode', 'change', () => {
-    const mode = element('distance-mode').value;
-    if (!['mean', 'actual'].includes(mode)) return;
-    try {
-      const models = calculateModels({ mode });
-      state.distanceMode = mode;
-      element('astronomy-status').hidden = true;
-      render({ models });
-    } catch (error) {
-      element('distance-mode').value = state.distanceMode;
-      astronomyError(error);
-    }
-  });
+  on('distance-mode', 'change', () => setConfiguration({ distanceMode: element('distance-mode').value }));
+  on('center-body', 'change', () => setConfiguration({ centerBodyId: element('center-body').value }));
   on('datetime-form', 'submit', (event) => { event.preventDefault(); applyDateInputs(); });
   on('observation-date', 'change', applyDateInputs);
   on('observation-time', 'change', applyDateInputs);
   on('use-current-time', 'click', () => setDate(new Date(Math.floor(now().getTime() / 1000) * 1000)));
-  on('display-mode', 'change', () => {
-    const mode = element('display-mode').value;
-    if (!['rings', 'line'].includes(mode)) return;
-    state.displayMode = mode;
-    element('bearing-controls').hidden = mode !== 'line';
-    element('map-mode-label').textContent = `太陽起点 · ${message(mode)}`;
-    render();
-  });
+  on('display-mode', 'change', () => setConfiguration({ displayMode: element('display-mode').value }));
+  function setRotation(value, sync = false) {
+    try {
+      const rotationDeg = parseRotation(value);
+      let models;
+      try { models = calculateModels({ rotationDeg }); }
+      catch (error) { astronomyError(error); return; }
+      state.rotationDeg = rotationDeg;
+      fieldError('rotation-error', ['rotation-angle']);
+      if (sync) element('rotation-angle').value = rotationDeg;
+      element('rotation-slider').value = rotationDeg;
+      element('rotation-slider').setAttribute('aria-valuetext', `${rotationDeg}度`);
+      render({ models });
+    } catch (error) { fieldError('rotation-error', ['rotation-angle'], error.message); }
+  }
+  on('rotation-angle', 'input', () => setRotation(element('rotation-angle').value));
+  on('rotation-slider', 'input', () => setRotation(element('rotation-slider').value, true));
+  on('reset-rotation', 'click', () => setRotation(0, true));
   function setBearing(value, sync = false) {
     try {
       state.bearingDeg = parseBearing(value);
@@ -513,6 +573,7 @@ export async function createApp({
     getState: () => ({ origin: { ...state.origin }, sunDiameterM: state.sunDiameterM,
       displayMode: state.displayMode, bearingDeg: state.bearingDeg,
       distanceMode: state.distanceMode, dateUtc: state.dateUtc,
+      centerBodyId: state.centerBodyId, rotationDeg: state.rotationDeg,
       visibleBodies: [...state.visibleBodies], selectedBodyId: state.selectedBodyId,
       models: state.models.map((body) => ({ ...body })) }),
     destroy: () => { destroyed = true; geoRequestId += 1; events.abort(); map?.destroy(); },
