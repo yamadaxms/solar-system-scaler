@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": "horizons-2026-12-13-1",
+  "retrievedAt": "2026-12-09T11:55:42.681Z",
+  "referenceEpochJdTdb": 2461041.5,
+  "referenceEpochTdb": "2026-01-01T00:00:00.000 TDB",
+  "spacecraft": [
+    {
+      "id": "voyager-1",
+      "horizonsId": -31,
+      "name": {
+        "ja": "ボイジャー1号",
+        "en": "Voyager 1"
+      },
+      "file": "./voyager-1.json",
+      "color": "#8b3db0",
+      "dataVersion": "horizons-2026-12-09-1",
+      "source": {
+        "name": "NASA/JPL Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+        "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+        "manual": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "target": "Voyager 1 (spacecraft) (-31)    {source: Voyager_1_ST+refit2022_m}",
+        "center": "Sun (10)                        {source: Voyager_1_ST+refit2022_m}",
+        "ephemerisSource": "Voyager_1_ST+refit2022_m",
+        "apiSignature": {
+          "source": "NASA/JPL Horizons API",
+          "version": "1.2"
+        }
+      },
+      "validPeriod": {
+        "startJdTdb": 2458849.5,
+        "endJdTdb": 2466154.5,
+        "startTdb": "2020-01-01T00:00:00 TDB",
+        "endTdb": "2040-01-01T00:00:00 TDB"
+      },
+      "communication": {
+        "status": "active",
+        "source": "https://science.nasa.gov/blogs/voyager/2026/12/10/nasas-voyager-1-sending-data-to-earth-again/",
+        "reportedAt": "2026-12-10",
+        "eventDate": "2026-12-08",
+        "note": "NASAの2026-12-10発表では12-08に工学データ送信を再開し、科学データ送信は停止中。これは資料確認時の記録で、指定日時の通信状態や現在のリアルタイム状態を表さない。",
+        "asOf": "2026-12-13",
+        "verifiedAt": "2026-12-13"
+      },
+      "representativeDimensionKm": 0.0037,
+      "revision": "horizons-2026-12-13-metadata-1",
+      "representativeDimensionDefinition": "高利得アンテナの径3.7mを代表寸法として採用。本体全体・ブーム展開時の最大寸法ではない。",
+      "representativeDimensionSource": "https://science.nasa.gov/mission/voyager/spacecraft/"
+    },
+    {
+      "id": "voyager-2",
+      "horizonsId": -32,
+      "name": {
+        "ja": "ボイジャー2号",
+        "en": "Voyager 2"
+      },
+      "file": "./voyager-2.json",
+      "color": "#b94c8b",
+      "dataVersion": "horizons-2026-12-09-1",
+      "source": {
+        "name": "NASA/JPL Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+        "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+        "manual": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "target": "Voyager 2 (spacecraft) (-32)    {source: Voyager_2_ST+refit2022_m}",
+        "center": "Sun (10)                        {source: Voyager_2_ST+refit2022_m}",
+        "ephemerisSource": "Voyager_2_ST+refit2022_m",
+        "apiSignature": {
+          "source": "NASA/JPL Horizons API",
+          "version": "1.2"
+        }
+      },
+      "validPeriod": {
+        "startJdTdb": 2458849.5,
+        "endJdTdb": 2466154.5,
+        "startTdb": "2020-01-01T00:00:00 TDB",
+        "endTdb": "2040-01-01T00:00:00 TDB"
+      },
+      "communication": {
+        "status": "active",
+        "source": "https://science.nasa.gov/mission/voyager/voyager-2/",
+        "reportedAt": null,
+        "note": "NASA公式ミッションページでActive / Extended Missionの掲載を確認。最新の個別通信日時は本資料では特定できない。指定日時の通信実績やリアルタイムの接続状態は不明。",
+        "asOf": "2026-12-13",
+        "verifiedAt": "2026-12-13"
+      },
+      "representativeDimensionKm": 0.0037,
+      "revision": "horizons-2026-12-13-metadata-1",
+      "representativeDimensionDefinition": "高利得アンテナの径3.7mを代表寸法として採用。本体全体・ブーム展開時の最大寸法ではない。",
+      "representativeDimensionSource": "https://science.nasa.gov/mission/voyager/spacecraft/"
+    },
+    {
+      "id": "pioneer-10",
+      "horizonsId": -23,
+      "name": {
+        "ja": "パイオニア10号",
+        "en": "Pioneer 10"
+      },
+      "file": "./pioneer-10.json",
+      "color": "#507c37",
+      "dataVersion": "horizons-2026-12-09-1",
+      "source": {
+        "name": "NASA/JPL Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+        "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+        "manual": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "target": "Pioneer 10 (spacecraft) (-23)   {source: pioneer_10_merged}",
+        "center": "Sun (10)                        {source: pioneer_10_merged}",
+        "ephemerisSource": "pioneer_10_merged",
+        "apiSignature": {
+          "version": "1.2",
+          "source": "NASA/JPL Horizons API"
+        }
+      },
+      "validPeriod": {
+        "startJdTdb": 2458849.5,
+        "endJdTdb": 2466154.5,
+        "startTdb": "2020-01-01T00:00:00 TDB",
+        "endTdb": "2040-01-01T00:00:00 TDB"
+      },
+      "communication": {
+        "status": "ended",
+        "source": "https://science.nasa.gov/mission/pioneer-10/",
+        "reportedAt": null,
+        "eventDate": "2003-01-23",
+        "note": "NASA公式資料の最終信号は2003-01-23。最終テレメトリ2002-04-27と区別する。これは確認時の通信終了記録で、指定された過去日時の状態を計算するものではない。",
+        "asOf": "2026-12-13",
+        "verifiedAt": "2026-12-13"
+      },
+      "representativeDimensionKm": 0.00274,
+      "revision": "horizons-2026-12-13-metadata-1",
+      "representativeDimensionDefinition": "高利得アンテナの径2.74mを代表寸法として採用。本体全体・ブーム展開時の最大寸法ではない。",
+      "representativeDimensionSource": "https://ntrs.nasa.gov/api/citations/20190002224/downloads/20190002224.pdf"
+    },
+    {
+      "id": "pioneer-11",
+      "horizonsId": -24,
+      "name": {
+        "ja": "パイオニア11号",
+        "en": "Pioneer 11"
+      },
+      "file": "./pioneer-11.json",
+      "color": "#6a672e",
+      "dataVersion": "horizons-2026-12-09-1",
+      "source": {
+        "name": "NASA/JPL Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+        "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+        "manual": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "target": "Pioneer 11 (spacecraft) (-24)   {source: pioneer_11_merged}",
+        "center": "Sun (10)                        {source: pioneer_11_merged}",
+        "ephemerisSource": "pioneer_11_merged",
+        "apiSignature": {
+          "source": "NASA/JPL Horizons API",
+          "version": "1.2"
+        }
+      },
+      "validPeriod": {
+        "startJdTdb": 2458849.5,
+        "endJdTdb": 2466154.5,
+        "startTdb": "2020-01-01T00:00:00 TDB",
+        "endTdb": "2040-01-01T00:00:00 TDB"
+      },
+      "communication": {
+        "status": "ended",
+        "source": "https://science.nasa.gov/mission/pioneer-11/",
+        "reportedAt": null,
+        "eventDate": "1995-11-24",
+        "note": "NASA公式資料ではAmesの最終接触1995-09-30、その後の最終工学データ受信1995-11-24を区別している。確認時の通信終了記録で、指定日時の通信状態ではない。",
+        "asOf": "2026-12-13",
+        "verifiedAt": "2026-12-13"
+      },
+      "representativeDimensionKm": 0.00274,
+      "revision": "horizons-2026-12-13-metadata-1",
+      "representativeDimensionDefinition": "高利得アンテナの径2.74mを代表寸法として採用。本体全体・ブーム展開時の最大寸法ではない。",
+      "representativeDimensionSource": "https://ntrs.nasa.gov/api/citations/20190002224/downloads/20190002224.pdf"
+    },
+    {
+      "id": "new-horizons",
+      "horizonsId": -98,
+      "name": {
+        "ja": "ニュー・ホライズンズ",
+        "en": "New Horizons"
+      },
+      "file": "./new-horizons.json",
+      "color": "#7e563b",
+      "dataVersion": "horizons-2026-12-09-1",
+      "source": {
+        "name": "NASA/JPL Horizons",
+        "url": "https://ssd.jpl.nasa.gov/horizons/",
+        "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+        "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+        "manual": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+        "target": "New Horizons (spacecraft) (-98) {source: NH_merged}",
+        "center": "Sun (10)                        {source: NH_merged}",
+        "ephemerisSource": "NH_merged",
+        "apiSignature": {
+          "version": "1.2",
+          "source": "NASA/JPL Horizons API"
+        }
+      },
+      "validPeriod": {
+        "startJdTdb": 2458849.5,
+        "endJdTdb": 2466154.5,
+        "startTdb": "2020-01-01T00:00:00 TDB",
+        "endTdb": "2040-01-01T00:00:00 TDB"
+      },
+      "communication": {
+        "status": "active",
+        "source": "https://science.nasa.gov/missions/new-horizons/nasas-new-horizons-spacecraft-wakes-from-hibernation-in-good-health/",
+        "reportedAt": "2026-07-07",
+        "eventDate": "2026-06-23",
+        "note": "NASAの2026-07-07発表で6月の休眠解除と状態ビーコンの受信を確認。資料日付時点の通信・運用報告であり、指定日時の状態やリアルタイムの接続状態は不明。",
+        "asOf": "2026-12-13",
+        "verifiedAt": "2026-12-13"
+      },
+      "representativeDimensionKm": 0.0025,
+      "revision": "horizons-2026-12-13-metadata-1",
+      "representativeDimensionDefinition": "Horizons付属ミッション資料に記載された幅約2.5mを代表寸法として採用。球形の直径やブームを含む最大寸法ではない。",
+      "representativeDimensionSource": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27-98%27&MAKE_EPHEM=%27NO%27"
+    }
+  ],
+  "metadataVerifiedAt": "2026-12-13"
+}

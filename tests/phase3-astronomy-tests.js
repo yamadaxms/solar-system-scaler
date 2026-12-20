@@ -96,7 +96,7 @@ export async function runPhase3AstronomyTests({ test, assert, near, data, templa
         maximum(result, 'maxVectorRelative', vectorRelative, item.utc);
         maximum(result, 'maxVectorKm', difference * data.constants.auKm, item.utc);
         maximum(result, 'maxAngleDeg', angleDeg, item.utc);
-        const timeDifference = Math.abs(getTimeMetadata(item.utc).deltaTSeconds - item.tdbMinusUtS);
+        const timeDifference = Math.abs(getTimeMetadata(item.utc).ttMinusUtcSeconds - item.tdbMinusUtS);
         if (timeDifference > metrics.maxTimeScaleDifferenceS) {
           metrics.maxTimeScaleDifferenceS = timeDifference; metrics.maxTimeScaleDifferenceUtc = item.utc;
         }

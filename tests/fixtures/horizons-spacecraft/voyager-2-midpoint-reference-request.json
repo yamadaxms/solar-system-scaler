@@ -1,0 +1,24 @@
+{
+  "request": {
+    "format": "json",
+    "OBJ_DATA": "'YES'",
+    "MAKE_EPHEM": "'YES'",
+    "EPHEM_TYPE": "'VECTORS'",
+    "REF_PLANE": "'ECLIPTIC'",
+    "REF_SYSTEM": "'ICRF'",
+    "OUT_UNITS": "'AU-D'",
+    "VEC_CORR": "'NONE'",
+    "VEC_TABLE": "'1'",
+    "CSV_FORMAT": "'YES'",
+    "CAL_TYPE": "'GREGORIAN'",
+    "TIME_DIGITS": "'FRACSEC'",
+    "TLIST_TYPE": "'JD'",
+    "COMMAND": "'-32'",
+    "CENTER": "'500@10'",
+    "TIME_TYPE": "'TDB'",
+    "TLIST": "'2458849.750000000,2458850.000000000,2458850.250000000,2459033.000000000,2459034.000000000,2459035.000000000,2462683.750000000,2462684.000000000,2462684.250000000,2466153.750000000,2466154.000000000,2466154.250000000'"
+  },
+  "dates": null,
+  "retrievedAt": "2026-12-13T06:14:30.390Z",
+  "userAgent": "SolarSystemScaler/1.6 (+https://github.com/yamadaxms/solar-system-scaler)"
+}

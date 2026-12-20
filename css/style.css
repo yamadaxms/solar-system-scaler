@@ -54,6 +54,11 @@ label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
 .body-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; border: 1px solid #0003; }
 .body-map-state { font-size: 10px; color: var(--muted); padding-left: 6px; }
 .projected-distance { display: block; color: var(--blue); font-size: 10px; }
+.body-table .body-group th { text-align: left; font-size: 10px; font-weight: 650; padding-top: 14px; color: var(--blue); }
+.body-table tr[data-body-id] td:first-child { white-space: normal; }
+.body-map-icon[data-body-id="moon"] .body-icon-label { margin-left: 10px; text-align: left; }
+.body-map-icon[data-body-id="moon"] .body-icon-dot { border-style: dashed; }
+.spacecraft-warning { border-left: 2px solid var(--gold); padding-left: 9px; margin-top: 8px; }
 .body-map-state.is-hidden { color: #945026; }
 .body-reason { font-size: 10px; color: #945026; text-align: left; padding: 0 0 7px 15px !important; }
 #data-status { color: var(--danger); font-size: 12px; margin-top: 8px; }

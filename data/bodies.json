@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "2026.12.06-1",
-  "retrievedAt": "2026-12-06",
+  "dataVersion": "2026.12.09-1",
+  "retrievedAt": "2026-12-09",
   "constants": {
     "sunDiameterKm": 1391400,
     "auKm": 149597870.7,
@@ -59,6 +59,13 @@
       "url": "https://ssd.jpl.nasa.gov/astro_par.html",
       "retrievedAt": "2026-12-06",
       "definition": "1au=149597870700m、光速c=299792458m/sをkm単位へ換算。"
+    },
+    {
+      "id": "nasa-moon",
+      "title": "NASA Moon Fact Sheet",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+      "retrievedAt": "2026-12-09",
+      "definition": "Volumetric mean radius 1737.4kmの2倍を直径3474.8kmとして採用。原資料更新日2024-01-11。月の軌道長半径は地球中心の値であり太陽起点の平均模型へ流用しない。"
     }
   ],
   "bodies": [
@@ -241,6 +248,25 @@
       "semiMajorAxisEpoch": "J2000.0 (JD 2451545.0)",
       "semiMajorAxisUnit": "AU",
       "notes": "JPLの現行近似軌道表には冥王星がないため、NASAのJ2000平均軌道要素を採用。"
+    },
+    {
+      "id": "moon",
+      "name": {
+        "ja": "月",
+        "en": "Moon"
+      },
+      "type": "satellite",
+      "diameterKm": 3474.8,
+      "semiMajorAxisAu": null,
+      "color": "#697c90",
+      "diameterSourceId": "nasa-moon",
+      "semiMajorAxisSourceId": null,
+      "diameterDefinition": "NASA体積平均半径1737.4kmの2倍",
+      "volumetricMeanRadiusKm": 1737.4,
+      "semiMajorAxisEpoch": null,
+      "semiMajorAxisUnit": "AU",
+      "notes": "月は実距離モデルでのみ計算する。地球起点はGeoMoon由来の幾何学ベクトルを直接使用し、太陽中心同士の減算による桁落ちを避ける。"
     }
-  ]
+  ],
+  "planetDataVersion": "2026.12.06-1"
 }

@@ -1,6 +1,7 @@
 import { calculateMeanModel, parseNumber, parseSunDiameter, parseOrigin, parseBearing, formatDimension, formatDuration } from '../js/scaler.js';
 import { loadBodyData, validateBodyData } from '../js/data.js';
-import { createApp } from '../js/app.js';
+import { runPhase3CTests } from './phase3c-tests.js';
+import { createApp as createProductionApp } from '../js/app.js';
 import { createMapController, normalizeLongitude, assessCircleVisibility } from '../js/map.js';
 import { destinationPoint, normalizeBearing } from '../js/geodesy.js';
 import { runPhase2MapTests } from './phase2-map-tests.js';
@@ -30,7 +31,10 @@ async function test(name, run) {
 }
 
 try {
-  const data = await loadBodyData();
+  const fullData = await loadBodyData();
+  // 旧フェーズの10天体契約を独立に再試験。3-Cは下で本番の全データを使用。
+  const data = { ...fullData, bodies: fullData.bodies.filter(body => body.id !== 'moon') };
+  const createApp = options => createProductionApp({ loadData: async () => data, ...options, loadSpacecraft: async () => null });
   const reference = await (await fetch('./fixtures/scale-reference.json')).json();
   const template = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
 
@@ -61,7 +65,7 @@ try {
     assert(data.bodies.map((body) => body.id).join(',') === 'sun,mercury,venus,earth,mars,jupiter,saturn,uranus,neptune,pluto');
     assert(data.bodies[0].diameterKm === 1391400);
     assert(data.constants.auKm === 149597870.7 && data.constants.speedOfLightKmS === 299792.458);
-    assert(reference.sourceDataVersion === data.dataVersion);
+    assert(reference.sourceDataVersion === (data.planetDataVersion ?? data.dataVersion));
     validateBodyData(data);
   });
   for (const item of reference.cases) {
@@ -481,6 +485,7 @@ try {
   await runPhase3BMathTests({ test, assert, near, data });
   await runPhase3BMapTests({ test, assert, near, data, template, createApp, createMapController });
   await runPhase3BUiTests({ test, assert, near, data, template, createApp });
+  await runPhase3CTests({ test, assert, near, data: fullData, template, createApp: createProductionApp, createMapController });
   await test('ブラウザの未捕捉例外・Promise失敗がない', () => assert(browserErrors.length === 0, browserErrors.join('; ')));
 } catch (error) {
   await test('テスト初期化', () => { throw error; });

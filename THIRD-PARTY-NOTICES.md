@@ -41,8 +41,8 @@
 - Phase 3-Aで太陽・8惑星・冥王星の幾何学ベクトルを計算します。アプリ実行時はローカル配布物だけを読み込み、CDN・API・本番ビルドへ依存しません。
 - 時刻系・座標系・対応期間・独立検証は[基本設計書](docs/basic-design.md)と[開発計画書](docs/development-plan.md)に記録します。元の軌道データや本アプリの研究・運用精度を保証するものではありません。
 
-## JPL Horizonsの独立参照データと後続の探査機データ
+## JPL Horizonsの独立参照データと探査機データ
 
 Phase 3-Aの精度検証用に[JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html)から独立した幾何学ベクトルを開発時に取得し、対象本体199～999、太陽中心500@10、ECLIPTIC/J2000・ICRF、AU-D、無補正（NONE）、時刻系UTの条件・取得日時を`tests/fixtures/astronomy-reference.json`へ保持します。原応答は`tests/fixtures/horizons/`、再取得手順は`scripts/fetch-astronomy-reference.py`です。[公式マニュアル](https://ssd.jpl.nasa.gov/horizons/manual.html)と[API利用方針](https://ssd-api.jpl.nasa.gov/doc/)に従い、ブラウザからのAPI呼び出し・並列大量取得を行いません。出典表示はNASA/JPLによる本アプリの認証・推奨を意味しません。
 
-探査機の配布用軌道JSONと補間・表示はPhase 3-C、地理院タイルはPhase 4で導入します。今回の提供期間調査は探査機表示機能の実装完了とは扱いません。使用する段階で必要な取得条件・出典・利用条件を整備します。
+Phase 3-Cは月の直径に[NASA Moon Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html)、位置に同梱のAstronomy Engine 2.1.19（MIT）を使用します。月の検証値・探査機の位置と補間検証値はNASA/JPL Horizonsの幾何学ベクトルを加工したものです。[取得条件・機別のNASA/JPL資料](docs/spacecraft-data.md)と[月の検証条件](docs/moon-accuracy.md)を参照してください。データにライブラリのライセンスは適用しません。[JPLの利用方針](https://www.jpl.nasa.gov/jpl-image-use-policy/)と各資料の権利表示を確認し、再利用時には第三者の権利に留意してください。

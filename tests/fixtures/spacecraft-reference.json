@@ -1,0 +1,921 @@
+{
+  "referenceVersion": "horizons-midpoints-2026-12-13-1",
+  "source": {
+    "name": "NASA/JPL Horizons",
+    "api": "https://ssd.jpl.nasa.gov/api/horizons.api",
+    "documentation": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+    "frame": "Ecliptic of J2000.0 / ICRF",
+    "center": "500@10",
+    "unit": "AU",
+    "timeScale": "TDB",
+    "correction": "NONE",
+    "selection": "各機: 期間初期・中期・末期の1/4、1/2、3/4日点9件と、日刻み座標の二階差が大きい3区間の中間点。New Horizonsは2021-10-01および2024-06-05T05:58TDBのモデル連結境界の前後8件を追加。期待座標はすべてHorizonsから独立取得。",
+    "limitation": "抽出した有限個の日時の比較であり、全連続時刻・元軌道の実位置精度を保証しない。"
+  },
+  "requests": [
+    {
+      "bodyId": "voyager-1",
+      "target": "Voyager 1 (spacecraft) (-31)    {source: Voyager_1_ST+refit2022_m}",
+      "center": "Sun (10)                        {source: Voyager_1_ST+refit2022_m}",
+      "apiSignature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "ephemerisSource": "Voyager_1_ST+refit2022_m",
+      "request": {
+        "format": "json",
+        "OBJ_DATA": "'YES'",
+        "MAKE_EPHEM": "'YES'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "REF_PLANE": "'ECLIPTIC'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'1'",
+        "CSV_FORMAT": "'YES'",
+        "CAL_TYPE": "'GREGORIAN'",
+        "TIME_DIGITS": "'FRACSEC'",
+        "TLIST_TYPE": "'JD'",
+        "COMMAND": "'-31'",
+        "CENTER": "'500@10'",
+        "TIME_TYPE": "'TDB'",
+        "TLIST": "'2458849.750000000,2458850.000000000,2458850.250000000,2459016.000000000,2459017.000000000,2459018.000000000,2462683.750000000,2462684.000000000,2462684.250000000,2466153.750000000,2466154.000000000,2466154.250000000'"
+      },
+      "dates": null,
+      "retrievedAt": "2026-12-13T06:14:30.169Z",
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json",
+      "sha256": "956a43a1721caa504ef6c0602a9299e196c6f24015e8dbdd5cf88915659758f9"
+    },
+    {
+      "bodyId": "voyager-2",
+      "target": "Voyager 2 (spacecraft) (-32)    {source: Voyager_2_ST+refit2022_m}",
+      "center": "Sun (10)                        {source: Voyager_2_ST+refit2022_m}",
+      "apiSignature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "ephemerisSource": "Voyager_2_ST+refit2022_m",
+      "request": {
+        "format": "json",
+        "OBJ_DATA": "'YES'",
+        "MAKE_EPHEM": "'YES'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "REF_PLANE": "'ECLIPTIC'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'1'",
+        "CSV_FORMAT": "'YES'",
+        "CAL_TYPE": "'GREGORIAN'",
+        "TIME_DIGITS": "'FRACSEC'",
+        "TLIST_TYPE": "'JD'",
+        "COMMAND": "'-32'",
+        "CENTER": "'500@10'",
+        "TIME_TYPE": "'TDB'",
+        "TLIST": "'2458849.750000000,2458850.000000000,2458850.250000000,2459033.000000000,2459034.000000000,2459035.000000000,2462683.750000000,2462684.000000000,2462684.250000000,2466153.750000000,2466154.000000000,2466154.250000000'"
+      },
+      "dates": null,
+      "retrievedAt": "2026-12-13T06:14:30.390Z",
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json",
+      "sha256": "20da8b2654e6d5891210cf26365ad8e1a7589ec84f41f91447bb73a61a1b9954"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "target": "Pioneer 10 (spacecraft) (-23)   {source: pioneer_10_merged}",
+      "center": "Sun (10)                        {source: pioneer_10_merged}",
+      "apiSignature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "ephemerisSource": "pioneer_10_merged",
+      "request": {
+        "format": "json",
+        "OBJ_DATA": "'YES'",
+        "MAKE_EPHEM": "'YES'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "REF_PLANE": "'ECLIPTIC'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'1'",
+        "CSV_FORMAT": "'YES'",
+        "CAL_TYPE": "'GREGORIAN'",
+        "TIME_DIGITS": "'FRACSEC'",
+        "TLIST_TYPE": "'JD'",
+        "COMMAND": "'-23'",
+        "CENTER": "'500@10'",
+        "TIME_TYPE": "'TDB'",
+        "TLIST": "'2458849.750000000,2458850.000000000,2458850.250000000,2460654.000000000,2460655.000000000,2460656.000000000,2462683.750000000,2462684.000000000,2462684.250000000,2466153.750000000,2466154.000000000,2466154.250000000'"
+      },
+      "dates": null,
+      "retrievedAt": "2026-12-13T06:14:30.687Z",
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json",
+      "sha256": "0c73ae4ee9cdd4cfdd63ceb0eecc2b802c86ced91a5a558c6e039293158d1478"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "target": "Pioneer 11 (spacecraft) (-24)   {source: pioneer_11_merged}",
+      "center": "Sun (10)                        {source: pioneer_11_merged}",
+      "apiSignature": {
+        "version": "1.2",
+        "source": "NASA/JPL Horizons API"
+      },
+      "ephemerisSource": "pioneer_11_merged",
+      "request": {
+        "format": "json",
+        "OBJ_DATA": "'YES'",
+        "MAKE_EPHEM": "'YES'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "REF_PLANE": "'ECLIPTIC'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'1'",
+        "CSV_FORMAT": "'YES'",
+        "CAL_TYPE": "'GREGORIAN'",
+        "TIME_DIGITS": "'FRACSEC'",
+        "TLIST_TYPE": "'JD'",
+        "COMMAND": "'-24'",
+        "CENTER": "'500@10'",
+        "TIME_TYPE": "'TDB'",
+        "TLIST": "'2458849.750000000,2458850.000000000,2458850.250000000,2459027.000000000,2459028.000000000,2459029.000000000,2462683.750000000,2462684.000000000,2462684.250000000,2466153.750000000,2466154.000000000,2466154.250000000'"
+      },
+      "dates": null,
+      "retrievedAt": "2026-12-13T06:14:30.902Z",
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json",
+      "sha256": "2534f47bc2de30410bb5f3b4e89d32740d34b8c4d6e8e515df950192e816c6d5"
+    },
+    {
+      "bodyId": "new-horizons",
+      "target": "New Horizons (spacecraft) (-98) {source: NH_merged}",
+      "center": "Sun (10)                        {source: NH_merged}",
+      "apiSignature": {
+        "source": "NASA/JPL Horizons API",
+        "version": "1.2"
+      },
+      "ephemerisSource": "NH_merged",
+      "request": {
+        "format": "json",
+        "OBJ_DATA": "'YES'",
+        "MAKE_EPHEM": "'YES'",
+        "EPHEM_TYPE": "'VECTORS'",
+        "REF_PLANE": "'ECLIPTIC'",
+        "REF_SYSTEM": "'ICRF'",
+        "OUT_UNITS": "'AU-D'",
+        "VEC_CORR": "'NONE'",
+        "VEC_TABLE": "'1'",
+        "CSV_FORMAT": "'YES'",
+        "CAL_TYPE": "'GREGORIAN'",
+        "TIME_DIGITS": "'FRACSEC'",
+        "TLIST_TYPE": "'JD'",
+        "COMMAND": "'-98'",
+        "CENTER": "'500@10'",
+        "TIME_TYPE": "'TDB'",
+        "TLIST": "'2458849.750000000,2458850.000000000,2458850.250000000,2459488.000000000,2459488.499305556,2459488.500694444,2459489.000000000,2459490.000000000,2460466.000000000,2460466.747916667,2460466.749305556,2460467.000000000,2460468.000000000,2462683.750000000,2462684.000000000,2462684.250000000,2466153.750000000,2466154.000000000,2466154.250000000'"
+      },
+      "dates": null,
+      "retrievedAt": "2026-12-13T06:14:31.216Z",
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json",
+      "sha256": "64f5891f0e6d1b734a9ad72b7a0dd992ce80ac6332bf023f049fd443b69ed2ac"
+    }
+  ],
+  "cases": [
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2458849.75,
+      "calendarTdb": "A.D. 2020-Jan-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -29.22203378860227,
+        "y": -117.4406263615835,
+        "z": 84.98071633775133
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2458850,
+      "calendarTdb": "A.D. 2020-Jan-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -29.2223305196737,
+        "y": -117.4425962689191,
+        "z": 84.98213991440461
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2458850.25,
+      "calendarTdb": "A.D. 2020-Jan-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -29.22262725072894,
+        "y": -117.444566174938,
+        "z": 84.98356349058312
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2459016,
+      "calendarTdb": "A.D. 2020-Jun-15 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -29.41934515362132,
+        "y": -118.7503291039519,
+        "z": 85.92728973738156
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2459017,
+      "calendarTdb": "A.D. 2020-Jun-16 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -29.42053190681897,
+        "y": -118.758205169035,
+        "z": 85.93298277797338
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2459018,
+      "calendarTdb": "A.D. 2020-Jun-17 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -29.42171866119833,
+        "y": -118.7660812103705,
+        "z": 85.93867581113474
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2462683.75,
+      "calendarTdb": "A.D. 2030-Jul-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -33.79096163084922,
+        "y": -147.5839871867171,
+        "z": 106.7652522448694
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2462684,
+      "calendarTdb": "A.D. 2030-Jul-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -33.79125728694061,
+        "y": -147.58594996369,
+        "z": 106.7666700076272
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2462684.25,
+      "calendarTdb": "A.D. 2030-Jul-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -33.79155294268585,
+        "y": -147.5879127397896,
+        "z": 106.7680877700743
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2466153.75,
+      "calendarTdb": "A.D. 2039-Dec-31 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -37.90735889958864,
+        "y": -174.7778557064036,
+        "z": 126.4182125444336
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2466154,
+      "calendarTdb": "A.D. 2039-Dec-31 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -37.90765474968722,
+        "y": -174.7798148262612,
+        "z": 126.419626791653
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-1",
+      "jdTdb": 2466154.25,
+      "calendarTdb": "A.D. 2039-Dec-31 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": -37.9079505989659,
+        "y": -174.7817739459365,
+        "z": 126.4210410386377
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-1-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2458849.75,
+      "calendarTdb": "A.D. 2020-Jan-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 33.88063093433937,
+        "y": -92.15134016389537,
+        "z": -73.56399609214215
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2458850,
+      "calendarTdb": "A.D. 2020-Jan-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 33.88124437657438,
+        "y": -92.15269534621336,
+        "z": -73.56563643049263
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2458850.25,
+      "calendarTdb": "A.D. 2020-Jan-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 33.88185781830345,
+        "y": -92.15405052696327,
+        "z": -73.567276768107
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2459033,
+      "calendarTdb": "A.D. 2020-Jul-02 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 34.33016269822735,
+        "y": -93.14427276689034,
+        "z": -74.76616935183604
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2459034,
+      "calendarTdb": "A.D. 2020-Jul-03 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 34.3326150930893,
+        "y": -93.14968880532005,
+        "z": -74.77272858045055
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2459035,
+      "calendarTdb": "A.D. 2020-Jul-04 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 34.33506747731116,
+        "y": -93.15510481640891,
+        "z": -74.77928779749264
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2462683.75,
+      "calendarTdb": "A.D. 2030-Jul-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 43.21793638913478,
+        "y": -112.8440816861036,
+        "z": -98.64500426057555
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2462684,
+      "calendarTdb": "A.D. 2030-Jul-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 43.21854459994384,
+        "y": -112.845427041121,
+        "z": -98.64663551031505
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2462684.25,
+      "calendarTdb": "A.D. 2030-Jul-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 43.21915281077467,
+        "y": -112.8467723951445,
+        "z": -98.64826675958636
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2466153.75,
+      "calendarTdb": "A.D. 2039-Dec-31 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 51.61940668804404,
+        "y": -131.4584569185207,
+        "z": -121.2452985180566
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2466154,
+      "calendarTdb": "A.D. 2039-Dec-31 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 51.6200109144671,
+        "y": -131.4597973394962,
+        "z": -121.2469241316439
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "voyager-2",
+      "jdTdb": 2466154.25,
+      "calendarTdb": "A.D. 2039-Dec-31 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 51.62061514147981,
+        "y": -131.4611377602201,
+        "z": -121.2485497449079
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/voyager-2-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2458849.75,
+      "calendarTdb": "A.D. 2020-Jan-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 22.30376577541281,
+        "y": 122.8549005955796,
+        "z": 6.531853719193505
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2458850,
+      "calendarTdb": "A.D. 2020-Jan-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 22.30394832005748,
+        "y": 122.8566113708717,
+        "z": 6.531941236098879
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2458850.25,
+      "calendarTdb": "A.D. 2020-Jan-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 22.30413086433131,
+        "y": 122.8583221456412,
+        "z": 6.532028752946956
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2460654,
+      "calendarTdb": "A.D. 2024-Dec-09 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.60311449099398,
+        "y": 135.1817776084113,
+        "z": 7.162208881946352
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2460655,
+      "calendarTdb": "A.D. 2024-Dec-10 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.603823803745,
+        "y": 135.1885920593552,
+        "z": 7.162557670547313
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2460656,
+      "calendarTdb": "A.D. 2024-Dec-11 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.60453310885186,
+        "y": 135.195406482533,
+        "z": 7.16290645848659
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2462683.75,
+      "calendarTdb": "A.D. 2030-Jul-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 25.04629025446992,
+        "y": 148.9698651641064,
+        "z": 7.868485096356011
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2462684,
+      "calendarTdb": "A.D. 2030-Jul-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 25.04646919351574,
+        "y": 148.9715600139239,
+        "z": 7.868571870672928
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2462684.25,
+      "calendarTdb": "A.D. 2030-Jul-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 25.04664813266683,
+        "y": 148.9732548633849,
+        "z": 7.868658644940796
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2466153.75,
+      "calendarTdb": "A.D. 2039-Dec-31 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 27.49663565549658,
+        "y": 172.4369328921083,
+        "z": 9.069717818299413
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2466154,
+      "calendarTdb": "A.D. 2039-Dec-31 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 27.49681158817245,
+        "y": 172.4386167309819,
+        "z": 9.069804125873572
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-10",
+      "jdTdb": 2466154.25,
+      "calendarTdb": "A.D. 2039-Dec-31 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 27.49698752149761,
+        "y": 172.4403005691294,
+        "z": 9.069890433397445
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-10-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2458849.75,
+      "calendarTdb": "A.D. 2020-Jan-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.31016647344997,
+        "y": -96.34870846892095,
+        "z": 24.75142660335671
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2458850,
+      "calendarTdb": "A.D. 2020-Jan-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.31075662680171,
+        "y": -96.35017931897154,
+        "z": 24.75178122028705
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2458850.25,
+      "calendarTdb": "A.D. 2020-Jan-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.31134677958909,
+        "y": -96.35165016670778,
+        "z": 24.75213583679214
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2459027,
+      "calendarTdb": "A.D. 2020-Jun-26 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.72845699820355,
+        "y": -97.3909664407752,
+        "z": 25.00274292446996
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2459028,
+      "calendarTdb": "A.D. 2020-Jun-27 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.73081613088728,
+        "y": -97.39684321183655,
+        "z": 25.00416018366473
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2459029,
+      "calendarTdb": "A.D. 2020-Jun-28 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 23.73317525241441,
+        "y": -97.40271994366825,
+        "z": 25.00557743625116
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2462683.75,
+      "calendarTdb": "A.D. 2030-Jul-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 32.28229173465374,
+        "y": -118.7371818356147,
+        "z": 30.14728884212628
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2462684,
+      "calendarTdb": "A.D. 2030-Jul-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 32.28287556675755,
+        "y": -118.7386332214889,
+        "z": 30.14763823162096
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2462684.25,
+      "calendarTdb": "A.D. 2030-Jul-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 32.28345939880661,
+        "y": -118.7400846058411,
+        "z": 30.14798762083411
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2466153.75,
+      "calendarTdb": "A.D. 2039-Dec-31 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 40.3380814695166,
+        "y": -138.7768856280761,
+        "z": 34.97365639388438
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2466154,
+      "calendarTdb": "A.D. 2039-Dec-31 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 40.33866027487885,
+        "y": -138.7783256888119,
+        "z": 34.97400259369081
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "pioneer-11",
+      "jdTdb": 2466154.25,
+      "calendarTdb": "A.D. 2039-Dec-31 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 40.33923908075842,
+        "y": -138.7797657488949,
+        "z": 34.97434879328137
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/pioneer-11-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2458849.75,
+      "calendarTdb": "A.D. 2020-Jan-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 13.19876616178427,
+        "y": -44.26713243922183,
+        "z": 1.582202843206709
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2458850,
+      "calendarTdb": "A.D. 2020-Jan-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 13.19955424504376,
+        "y": -44.26899186003164,
+        "z": 1.582275782677822
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2458850.25,
+      "calendarTdb": "A.D. 2020-Jan-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 13.20034232566649,
+        "y": -44.2708512718912,
+        "z": 1.582348721856455
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2459488,
+      "calendarTdb": "A.D. 2021-Sep-30 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 15.20221607657253,
+        "y": -48.98698429428257,
+        "z": 1.767525255219936
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2459488.499305556,
+      "calendarTdb": "A.D. 2021-Sep-30 23:59:00.0000 TDB",
+      "vectorAu": {
+        "x": 15.20377653862074,
+        "y": -48.99065685991743,
+        "z": 1.76766959312997
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2459488.500694444,
+      "calendarTdb": "A.D. 2021-Oct-01 00:01:00.0000 TDB",
+      "vectorAu": {
+        "x": 15.20376872949679,
+        "y": -48.99064512615158,
+        "z": 1.767689114909713
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2459489,
+      "calendarTdb": "A.D. 2021-Oct-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 15.20532916140035,
+        "y": -48.99431763163464,
+        "z": 1.767833469076553
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2459490,
+      "calendarTdb": "A.D. 2021-Oct-02 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 15.2084543314557,
+        "y": -49.00167277228214,
+        "z": 1.768122576277813
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2460466,
+      "calendarTdb": "A.D. 2024-Jun-04 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 18.23849813990116,
+        "y": -56.13362738051636,
+        "z": 2.048734189938665
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2460466.747916667,
+      "calendarTdb": "A.D. 2024-Jun-05 05:57:00.0000 TDB",
+      "vectorAu": {
+        "x": 18.24080605520532,
+        "y": -56.13906206703687,
+        "z": 2.048948153761873
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2460466.749305556,
+      "calendarTdb": "A.D. 2024-Jun-05 05:59:00.0000 TDB",
+      "vectorAu": {
+        "x": 18.24081034101183,
+        "y": -56.13907215927113,
+        "z": 2.048948551093231
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2460467,
+      "calendarTdb": "A.D. 2024-Jun-05 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 18.24158406234225,
+        "y": -56.14089376685794,
+        "z": 2.049020073115204
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2460468,
+      "calendarTdb": "A.D. 2024-Jun-06 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 18.2446698174134,
+        "y": -56.14816012038624,
+        "z": 2.049306149097676
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2462683.75,
+      "calendarTdb": "A.D. 2030-Jul-01 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 25.03311700648811,
+        "y": -72.10013534781974,
+        "z": 2.677051406443365
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2462684,
+      "calendarTdb": "A.D. 2030-Jul-01 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 25.03387943355542,
+        "y": -72.10191955299887,
+        "z": 2.67712161791952
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2462684.25,
+      "calendarTdb": "A.D. 2030-Jul-01 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 25.03464185981985,
+        "y": -72.10370375473607,
+        "z": 2.677191829277276
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2466153.75,
+      "calendarTdb": "A.D. 2039-Dec-31 06:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 35.51051222650371,
+        "y": -96.61769094112601,
+        "z": 3.643291890493611
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2466154,
+      "calendarTdb": "A.D. 2039-Dec-31 12:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 35.51126221682723,
+        "y": -96.61944580331277,
+        "z": 3.643360988339325
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    },
+    {
+      "bodyId": "new-horizons",
+      "jdTdb": 2466154.25,
+      "calendarTdb": "A.D. 2039-Dec-31 18:00:00.0000 TDB",
+      "vectorAu": {
+        "x": 35.51201220729217,
+        "y": -96.62120066398748,
+        "z": 3.643430086104288
+      },
+      "rawFile": "tests/fixtures/horizons-spacecraft/new-horizons-midpoint-reference.json"
+    }
+  ]
+}

@@ -95,26 +95,75 @@ function requireEngine(engine) {
   return engine;
 }
 
-// UT1とUTCを同一視し、TTは採用版の既定Espenak/Meeus ΔT近似を使う。
-// UTCのうるう秒・厳密なUT1/EOP補正・TDBへの周期補正は本関数では行わない。
+const FIXED_OFFSET_START_MS = Date.UTC(2017, 0, 1);
+const TT_MINUS_UTC_SECONDS = 69.184; // TT−TAI 32.184秒 + TAI−UTC 37秒を将来へ延長
+
+// FromTerrestrialTimeのutとdateはライブラリが逆算した値。入力UTCには戻さない。
+function calculationEpoch(engine, date) {
+  const utcDays = (date.getTime() - J2000_UTC_MS) / MILLISECONDS_PER_DAY;
+  if (date.getTime() < FIXED_OFFSET_START_MS) {
+    const time = engine.MakeTime(date);
+    return { time, utcDays, ttMinusUtcSeconds: (time.tt - utcDays) * 86400 };
+  }
+  if (typeof engine.AstroTime?.FromTerrestrialTime !== 'function') throw new Error('astronomyUnavailable');
+  const time = engine.AstroTime.FromTerrestrialTime(utcDays + TT_MINUS_UTC_SECONDS / 86400);
+  return { time, utcDays, ttMinusUtcSeconds: TT_MINUS_UTC_SECONDS };
+}
+
 export function getTimeMetadata(dateUtc, { engine = globalThis.Astronomy } = {}) {
   const date = validateUtcDate(dateUtc);
-  const time = requireEngine(engine).MakeTime(date);
+  const { time, utcDays, ttMinusUtcSeconds } = calculationEpoch(requireEngine(engine), date);
   return {
     dateUtc: date.toISOString(),
-    jdUtc: 2451545 + (date.getTime() - J2000_UTC_MS) / MILLISECONDS_PER_DAY,
+    jdUtc: 2451545 + utcDays,
     jdTt: 2451545 + time.tt,
-    utDays: time.ut,
+    jdTdb: 2451545 + time.tt,
+    tdbApproximation: 'TDB ≈ TT (periodic difference at most 0.002 s)',
+    utDays: utcDays,
     ttDays: time.tt,
+    ttMinusUtcSeconds,
+    // ΔTはTT−UT1の推定値。2017年以降のTT−UTCとは区別する。
     deltaTSeconds: (time.tt - time.ut) * 86400,
   };
 }
 
-export function calculateHeliocentricPositions(dateUtc, { engine = globalThis.Astronomy } = {}) {
+export function utcToTdbJulianDay(dateUtc, options = {}) {
+  return getTimeMetadata(dateUtc, options).jdTdb;
+}
+
+function moonPositionAt(astronomy, date, time, rotation, earth) {
+  if (typeof astronomy.GeoMoon !== 'function') throw new Error('astronomyUnavailable');
+  // GeoVectorは光行時間補正済みなので使わない。GeoMoonは同時刻の幾何学的EQJ。
+  const geocentric = astronomy.RotateVector(rotation, astronomy.GeoMoon(time));
+  const geocentricVectorAu = { x: geocentric.x, y: geocentric.y, z: geocentric.z };
+  if (!Object.values(geocentricVectorAu).every(Number.isFinite)) throw new Error('astronomyCalculation');
+  const x = earth.x + geocentric.x;
+  const y = earth.y + geocentric.y;
+  const z = earth.z + geocentric.z;
+  return { x, y, z, distanceAu: Math.hypot(x, y, z),
+    frame: 'ECLJ2000', unit: 'AU', dateUtc: date.toISOString(),
+    // 地球起点では小さな月ベクトルをそのまま使い、太陽中心位置同士の減算を避ける。
+    geocentricVectorAu };
+}
+
+export function calculateMoonPosition(dateUtc, { engine = globalThis.Astronomy } = {}) {
   const date = validateUtcDate(dateUtc);
   const astronomy = requireEngine(engine);
   try {
-    const time = astronomy.MakeTime(date);
+    const { time } = calculationEpoch(astronomy, date);
+    const rotation = astronomy.Rotation_EQJ_ECL();
+    const earth = astronomy.RotateVector(rotation, astronomy.HelioVector(astronomy.Body.Earth, time));
+    return moonPositionAt(astronomy, date, time, rotation, earth);
+  } catch (cause) {
+    throw new Error('astronomyCalculation', { cause });
+  }
+}
+
+export function calculateHeliocentricPositions(dateUtc, { engine = globalThis.Astronomy, includeMoon = false } = {}) {
+  const date = validateUtcDate(dateUtc);
+  const astronomy = requireEngine(engine);
+  try {
+    const { time } = calculationEpoch(astronomy, date);
     const rotation = astronomy.Rotation_EQJ_ECL();
     const positions = new Map();
     for (const [id, name] of Object.entries(BODY_NAMES)) {
@@ -125,6 +174,15 @@ export function calculateHeliocentricPositions(dateUtc, { engine = globalThis.As
       if (![x, y, z].every(Number.isFinite)) throw new Error(`Invalid position: ${id}`);
       positions.set(id, { x, y, z, distanceAu: Math.hypot(x, y, z),
         frame: 'ECLJ2000', unit: 'AU', dateUtc: date.toISOString() });
+    }
+    if (includeMoon) {
+      // 月だけの障害を惑星へ波及させず、古い月座標への置き換えもしない。
+      try { positions.set('moon', moonPositionAt(astronomy, date, time, rotation, positions.get('earth'))); }
+      catch (error) {
+        console.error('[Solar System Scaler] Moon calculation failed', error, error.stack);
+        positions.set('moon', { available: false, unavailableReason: 'moon_position_unavailable',
+          dateUtc: date.toISOString(), error });
+      }
     }
     return positions;
   } catch (cause) {
